@@ -33,7 +33,7 @@
 /* ---- 案内カード ---- */
 .sv-pop {
   position: fixed; right: 20px; bottom: calc(var(--sv-lift, 0px) + 20px); z-index: 47;
-  width: 300px; box-sizing: border-box; padding: 0 18px 16px; overflow: hidden;
+  width: 300px; box-sizing: border-box; padding: 14px 18px 16px; overflow: hidden;
   background: #fff; border-radius: 14px; border-top: 4px solid var(--sv-orange);
   box-shadow: 0 12px 32px var(--sv-shadow);
   display: flex; flex-direction: column; gap: 6px;
@@ -50,17 +50,17 @@
 }
 .sv-pop-close {
   position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; padding: 0; border: 0;
-  background: rgba(255,255,255,.92); color: var(--sv-muted); font-family: inherit; font-size: 20px; line-height: 1;
-  cursor: pointer; border-radius: 999px; box-shadow: 0 2px 8px var(--sv-shadow);
+  background: none; color: var(--sv-muted); font-family: inherit; font-size: 20px; line-height: 1;
+  cursor: pointer; border-radius: 999px;
 }
-.sv-pop-close:hover { background: #fff; color: var(--sv-text); }
+.sv-pop-close:hover { background: var(--sv-soft-hover); color: var(--sv-text); }
 .sv-pop-close:focus-visible, .sv-pop-btn:focus-visible, .sv-close:focus-visible, .sv-submit:focus-visible { outline: 2px solid var(--sv-orange); outline-offset: 2px; }
-.sv-pop-img { display: block; width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 640 / 242; margin: 0 -18px 6px; }
 .sv-pop-title {
   margin: 0; font-family: var(--sv-head-font); font-size: 14px; font-weight: 400;
   line-height: 1.6; letter-spacing: .02em; color: var(--sv-text);
 }
 .sv-pop-title strong { font-weight: 700; color: var(--sv-navy); }
+.sv-pop-title::before { content: ""; float: right; width: 22px; height: 22px; }
 .sv-pop-sub { display: inline-block; margin-top: 4px; font-size: 13px; }
 .sv-pop-title strong span, .sv-pop-sub span { display: inline-block; }
 .sv-pop-btn {
@@ -70,8 +70,9 @@
 }
 .sv-pop-btn:hover { background: var(--sv-orange-hover); }
 @media (max-width: 600px) {
-  .sv-pop { right: 12px; bottom: calc(var(--sv-lift, 0px) + 12px); width: 220px; padding: 0 10px 10px; gap: 4px; }
-  .sv-pop-img { width: calc(100% + 20px); margin: 0 -10px 2px; }
+  .sv-pop { right: 12px; bottom: calc(var(--sv-lift, 0px) + 12px); width: 220px; padding: 15px 10px 10px; gap: 4px; }
+  .sv-pop-close { top: 0; right: 0; }
+  .sv-pop-title::before { width: 24px; height: 17px; }
   .sv-pop-title { font-size: 11.5px; line-height: 1.5; letter-spacing: 0; }
   .sv-pop-sub { font-size: 10.5px; margin-top: 2px; }
   .sv-pop-btn { margin-top: 4px; height: 32px; font-size: 12px; padding: 0 12px; }
@@ -125,6 +126,8 @@
   display: inline-flex; align-items: center; justify-content: center;
 }
 .sv-close:hover { background: var(--sv-soft-hover); }
+/* モーダルのサムネイル */
+.sv-modal-img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 362; margin: 0 0 14px; border-radius: 12px; }
 .sv-title {
   margin: 0 0 12px; padding-right: 40px; font-family: var(--sv-head-font); font-size: clamp(18px,4.4vw,21px); font-weight: 700;
   line-height: 1.5; color: var(--sv-navy);
