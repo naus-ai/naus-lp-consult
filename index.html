@@ -526,6 +526,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="#industries" class="mm-link">ユースケース</a>
       <a href="#pricing" class="mm-link">プラン</a>
       <a href="#news" class="mm-link">セミナー</a>
+      <a href="#" role="button" class="mm-link sv-menu-item" id="sv-menu-item" hidden>セミナー【実画面を公開】</a>
       <a href="#faq" class="mm-link">FAQ</a>
       <a href="#contact" class="mm-link">問い合わせ</a>
       <a href="https://calendar.app.google/F6qpCXCqKXQDYe5D8" target="_blank" rel="noopener" class="mm-link">無料相談</a>
@@ -1894,13 +1895,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </script>
 <!-- ===== セミナー録画の案内 ===== -->
 <div class="sv">
-  <aside class="sv-pop" id="sv-pop" aria-label="セミナー録画のご案内" data-avoid=".btn-sticky-cta" hidden>
-    <img class="sv-pop-img" src="/assets/seminar-video/seminar-thumb.webp" width="640" height="310" alt="セミナーのサムネイル">
+  <aside class="sv-pop" id="sv-pop" aria-label="セミナー録画のご案内" data-avoid=".btn-sticky-cta" data-menu-toggle="#mm-toggle" data-contact="#contact" hidden>
+    <img class="sv-pop-img" src="/assets/seminar-video/seminar-thumb.webp" width="640" height="242" alt="セミナーのサムネイル">
     <button type="button" class="sv-pop-close" id="sv-pop-close" aria-label="閉じる">×</button>
     <p class="sv-pop-title"><strong><span>【実画面を公開】</span><span>非エンジニアが</span><span>自社専用</span><span>顧客管理ツール（CRM）を</span><span>「ほぼ1日」で</span><span>形にした方法を</span><span>公開中</span></strong><br><span class="sv-pop-sub"><span>今のCRMの</span><span>コスト・</span><span>二重管理に</span><span>悩む企業へ</span><span>ぜひご覧ください</span></span></p>
     <p class="sv-pop-text"><span>実際の画面や作り方などを、</span><span>簡単にご紹介しています。</span></p>
     <button type="button" class="sv-pop-btn" id="sv-pop-open" aria-haspopup="dialog">動画をダウンロード</button>
   </aside>
+  <button type="button" class="sv-tab" id="sv-tab" hidden>セミナー【実画面を公開】</button>
   <div class="sv-overlay" id="sv-overlay" hidden>
     <div class="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" tabindex="-1">
       <button type="button" class="sv-close" id="sv-close" aria-label="閉じる">×</button>

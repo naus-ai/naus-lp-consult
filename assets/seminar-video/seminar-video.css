@@ -55,7 +55,7 @@
 }
 .sv-pop-close:hover { background: #fff; color: var(--sv-text); }
 .sv-pop-close:focus-visible, .sv-pop-btn:focus-visible, .sv-close:focus-visible, .sv-submit:focus-visible { outline: 2px solid var(--sv-orange); outline-offset: 2px; }
-.sv-pop-img { display: block; width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 640 / 310; margin: 0 -18px 6px; }
+.sv-pop-img { display: block; width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 640 / 242; margin: 0 -18px 6px; }
 .sv-pop-title {
   margin: 0; font-family: var(--sv-head-font); font-size: 14px; font-weight: 400;
   line-height: 1.6; letter-spacing: .02em; color: var(--sv-text);
@@ -79,6 +79,21 @@
   .sv-pop-text { font-size: 12.5px; }
   .sv-pop-btn { font-size: 13.5px; padding: 9px 14px; }
 }
+
+/* ---- 縮小タブ(PC幅で×を押した後) ---- */
+.sv-tab {
+  position: fixed; right: 20px; bottom: calc(var(--sv-lift, 0px) + 20px); z-index: 47;
+  display: inline-flex; align-items: center; padding: 10px 18px; border: 0; border-radius: 999px;
+  background: var(--sv-orange); color: #fff; font-family: inherit; font-weight: 700; font-size: 14px; letter-spacing: .04em; line-height: 1.4;
+  box-shadow: 0 8px 24px var(--sv-shadow); cursor: pointer; transition: bottom .25s ease;
+}
+.sv-tab[hidden] { display: none; }
+.sv-tab:hover { background: var(--sv-orange-hover); }
+.sv-tab:focus-visible { outline: 2px solid var(--sv-navy); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sv-tab { transition: none; } }
+
+/* ---- メニューの項目(スマホ幅で×を押した後) ---- */
+.sv-menu-item[hidden] { display: none !important; }
 
 /* ---- モーダル ---- */
 .sv-overlay {

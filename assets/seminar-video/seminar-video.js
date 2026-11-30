@@ -1,6 +1,11 @@
 /*
  * セミナー録画の案内カード(画面右下)と、登録フォームのモーダル
- * - カードは開いて3秒後に表示。閉じたら、このタブを閉じるまで出さない(sessionStorage)
+ * - カードは開いて3秒後に表示
+ * - ×を押したとき: PC幅(ハンバーガーメニューが出ていない幅)は右下の小さなタブに縮小、
+ *   スマホ幅(ハンバーガーメニューが出ている幅)はカードを消し、メニューに項目を出す
+ * - 閉じた後の再表示: 問い合わせ欄が画面に入ったとき・閉じてから3分後(それぞれ1回だけ)。
+ *   カードが開いているとき・フォームのモーダルが開いているときは何もしない
+ * - 状態はこのタブの中だけ保存する(sessionStorage)。使えない環境でも動くよう読み書きは try/catch
  * - 画面下部の固定ボタン帯(data-avoid で指定した要素を含む position:fixed の帯)が見えている間は、その上に出す
  * - カードのボタンでモーダルを開く。×・背景クリック・Esc で閉じ、開いている間はフォーカスをモーダル内に留める
  */
@@ -8,19 +13,34 @@
   var pop = document.getElementById('sv-pop');
   var overlay = document.getElementById('sv-overlay');
   if (!pop || !overlay) return;
+  var root = pop.parentNode;
   var dialog = overlay.querySelector('.sv-dialog');
   var openBtn = document.getElementById('sv-pop-open');
   var closePop = document.getElementById('sv-pop-close');
   var closeModal = document.getElementById('sv-close');
-  var KEY = 'naus_sv_pop_closed';
+  var tab = document.getElementById('sv-tab');
+  var menuItem = document.getElementById('sv-menu-item');
+  var menuToggle = document.querySelector(pop.getAttribute('data-menu-toggle') || '#none');
+  var contact = document.querySelector(pop.getAttribute('data-contact') || '#none');
+  var KEY = 'naus_sv_pop';
   var DELAY = 3000;
+  var REOPEN_MS = 180000;
 
-  function closedBefore() {
-    try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+  // ---- 状態(open: カードを出している / closed: ×で閉じた) ----
+  var st = { s: 'open', at: 0, c: false, t: false };
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if (saved && saved.s === 'closed' && typeof saved.at === 'number') st = { s: 'closed', at: saved.at, c: !!saved.c, t: !!saved.t };
+  } catch (e) {}
+  function save() {
+    try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
   }
-  function rememberClosed() {
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+
+  function isMobile() {
+    return !!menuToggle && getComputedStyle(menuToggle).display !== 'none';
   }
+  function modalOpen() { return !overlay.hidden; }
+  function cardShown() { return !pop.hidden; }
 
   // ---- 固定ボタン帯を避ける ----
   var bar = null;
@@ -41,7 +61,7 @@
         lift = Math.max(0, Math.round(window.innerHeight - top));
       }
     }
-    pop.style.setProperty('--sv-lift', lift + 'px');
+    root.style.setProperty('--sv-lift', lift + 'px');
   }
   var raf = 0;
   function placeFor(ms) {
@@ -53,29 +73,100 @@
       if (Date.now() < end) raf = requestAnimationFrame(step);
     })();
   }
-  window.addEventListener('scroll', place, { passive: true });
-  window.addEventListener('resize', place);
   if (bar && window.MutationObserver) {
     new MutationObserver(function () { placeFor(400); }).observe(bar, { attributes: true, attributeFilter: ['class', 'style'] });
   }
+  // 読み込み時点で帯がすでに動いている途中のこともあるので、動き終わりにも測り直す
+  if (bar) bar.addEventListener('transitionend', place);
 
-  // ---- カードの表示 ----
-  if (!closedBefore()) {
+  // ---- 表示の切り替え ----
+  function showCard() {
+    place();
+    if (tab) tab.hidden = true;
+    if (menuItem) menuItem.hidden = true;
+    pop.classList.remove('is-in');
+    pop.hidden = false;
+    // 表示状態にしてから1フレーム後にクラスを付け、ふわっと出す
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { pop.classList.add('is-in'); });
+    });
+  }
+  // 閉じた状態の見た目(PC幅はタブ、スマホ幅はメニューの項目)
+  function renderClosed() {
+    if (st.s !== 'closed') return;
+    pop.hidden = true;
+    pop.classList.remove('is-in');
+    var mobile = isMobile();
+    if (tab) tab.hidden = mobile;
+    if (menuItem) menuItem.hidden = false;
+    place();
+  }
+  function reopen() {
+    st.s = 'open';
+    save();
+    clearTimeout(timer);
+    showCard();
+  }
+
+  // ---- 閉じてから3分後の再表示 ----
+  var timer = 0;
+  function armTimer() {
+    clearTimeout(timer);
+    if (st.s !== 'closed' || st.t) return;
+    var wait = Math.max(0, REOPEN_MS - (Date.now() - st.at));
+    timer = setTimeout(function () {
+      if (st.s !== 'closed' || st.t) return;
+      if (modalOpen() || cardShown()) return; // 何もしない(次に閉じたときに数え直す)
+      st.t = true;
+      reopen();
+    }, wait);
+  }
+
+  // ---- 問い合わせ欄が画面に入ったときの再表示 ----
+  var wasInContact = null;
+  function checkContact() {
+    if (!contact) return;
+    var r = contact.getBoundingClientRect();
+    var inView = r.top < window.innerHeight && r.bottom > 0;
+    var entered = inView && wasInContact === false;
+    wasInContact = inView;
+    if (!entered || st.s !== 'closed' || st.c) return;
+    if (modalOpen() || cardShown()) return;
+    st.c = true;
+    reopen();
+  }
+
+  window.addEventListener('scroll', function () { place(); checkContact(); }, { passive: true });
+  window.addEventListener('resize', function () { place(); renderClosed(); });
+
+  // ---- 最初の表示 ----
+  checkContact();
+  if (st.s === 'closed') {
+    renderClosed();
+    armTimer();
+  } else {
     setTimeout(function () {
-      if (closedBefore()) return;
-      place();
-      pop.hidden = false;
-      // 表示状態にしてから1フレーム後にクラスを付け、ふわっと出す
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { pop.classList.add('is-in'); });
-      });
+      if (st.s !== 'open' || cardShown()) return;
+      showCard();
     }, DELAY);
   }
+
   if (closePop) {
     closePop.addEventListener('click', function () {
-      rememberClosed();
-      pop.hidden = true;
-      pop.classList.remove('is-in');
+      st.s = 'closed';
+      st.at = Date.now();
+      save();
+      renderClosed();
+      armTimer();
+      if (tab && !tab.hidden) tab.focus();
+    });
+  }
+  if (tab) tab.addEventListener('click', reopen);
+  if (menuItem) {
+    menuItem.addEventListener('click', function (e) {
+      // メニューを閉じる処理は、各LPの既存の処理(メニュー内のリンクを押すと閉じる)に任せる
+      e.preventDefault();
+      reopen();
     });
   }
 
