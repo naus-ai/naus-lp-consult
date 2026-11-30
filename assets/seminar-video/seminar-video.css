@@ -132,10 +132,6 @@
   margin: 0 0 12px; padding-right: 40px; font-family: var(--sv-head-font); font-size: clamp(18px,4.4vw,21px); font-weight: 700;
   line-height: 1.5; color: var(--sv-navy);
 }
-.sv-note {
-  margin: 0 0 18px; padding: 12px 14px; border-radius: 10px; background: var(--sv-soft);
-  font-size: 14px; line-height: 1.8; color: var(--sv-text);
-}
 .sv-form { display: flex; flex-direction: column; gap: 14px; margin: 0; }
 .sv-hp { display: none; }
 .sv-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--sv-navy); }
@@ -153,3 +149,5 @@
 .sv-submit:hover { background: var(--sv-orange-hover); }
 .sv-privacy { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--sv-privacy); }
 .sv-privacy a { color: var(--sv-link); display: inline-block; }
+/* 2つ続くときは、行間ほどの間隔にする(フォームの項目間の間隔14pxを詰める) */
+.sv-privacy + .sv-privacy { margin-top: -10px; }
