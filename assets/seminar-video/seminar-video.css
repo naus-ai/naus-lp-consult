@@ -33,7 +33,7 @@
 /* ---- 案内カード ---- */
 .sv-pop {
   position: fixed; right: 20px; bottom: calc(var(--sv-lift, 0px) + 20px); z-index: 47;
-  width: 236px; box-sizing: border-box; padding: 16px 18px 16px;
+  width: 300px; box-sizing: border-box; padding: 0 18px 16px; overflow: hidden;
   background: #fff; border-radius: 14px; border-top: 4px solid var(--sv-orange);
   box-shadow: 0 12px 32px var(--sv-shadow);
   display: flex; flex-direction: column; gap: 6px;
@@ -50,15 +50,19 @@
 }
 .sv-pop-close {
   position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; padding: 0; border: 0;
-  background: none; color: var(--sv-muted); font-family: inherit; font-size: 20px; line-height: 1;
-  cursor: pointer; border-radius: 999px;
+  background: rgba(255,255,255,.92); color: var(--sv-muted); font-family: inherit; font-size: 20px; line-height: 1;
+  cursor: pointer; border-radius: 999px; box-shadow: 0 2px 8px var(--sv-shadow);
 }
-.sv-pop-close:hover { background: var(--sv-soft-hover); color: var(--sv-text); }
+.sv-pop-close:hover { background: #fff; color: var(--sv-text); }
 .sv-pop-close:focus-visible, .sv-pop-btn:focus-visible, .sv-close:focus-visible, .sv-submit:focus-visible { outline: 2px solid var(--sv-orange); outline-offset: 2px; }
+.sv-pop-img { display: block; width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 640 / 310; margin: 0 -18px 6px; }
 .sv-pop-title {
-  margin: 0; padding-right: 22px; font-family: var(--sv-head-font); font-size: 15px; font-weight: 700;
-  line-height: 1.5; letter-spacing: .02em; color: var(--sv-navy);
+  margin: 0; font-family: var(--sv-head-font); font-size: 14px; font-weight: 400;
+  line-height: 1.6; letter-spacing: .02em; color: var(--sv-text);
 }
+.sv-pop-title strong { font-weight: 700; color: var(--sv-navy); }
+.sv-pop-sub { display: inline-block; margin-top: 4px; font-size: 13px; }
+.sv-pop-title strong span, .sv-pop-sub span { display: inline-block; }
 .sv-pop-text { margin: 0; font-size: 13px; line-height: 1.7; color: var(--sv-muted); }
 .sv-pop-text span { display: inline-block; }
 .sv-pop-btn {
@@ -68,8 +72,10 @@
 }
 .sv-pop-btn:hover { background: var(--sv-orange-hover); }
 @media (max-width: 600px) {
-  .sv-pop { right: 12px; bottom: calc(var(--sv-lift, 0px) + 12px); width: 212px; padding: 12px 14px 14px; gap: 4px; }
-  .sv-pop-title { font-size: 14px; }
+  .sv-pop { right: 12px; bottom: calc(var(--sv-lift, 0px) + 12px); width: 256px; padding: 0 14px 14px; gap: 4px; }
+  .sv-pop-img { width: calc(100% + 28px); margin: 0 -14px 4px; }
+  .sv-pop-title { font-size: 13px; }
+  .sv-pop-sub { font-size: 12px; }
   .sv-pop-text { font-size: 12.5px; }
   .sv-pop-btn { font-size: 13.5px; padding: 9px 14px; }
 }
