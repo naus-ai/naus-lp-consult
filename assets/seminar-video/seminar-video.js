@@ -2,8 +2,8 @@
  * セミナー録画の案内カード(画面右下)と、登録フォームのモーダル
  * - カードは開いて3秒後に表示
  * - ×を押したとき: PC幅(ハンバーガーメニューが出ていない幅)は右下の小さなタブに縮小、
- *   スマホ幅(ハンバーガーメニューが出ている幅)はカードを消し、ヘッダーに小さなボタンを出す
- *   (ロゴと重なる・ヘッダーの高さが変わる幅では出さない)
+ *   スマホ幅(ハンバーガーメニューが出ている幅)はカードを消し、ヘッダーの真下に細い帯を出す
+ *   (帯が出ている間は、ページ内リンクの移動位置を帯の高さ分ずらす)
  * - 閉じた後の再表示: 問い合わせ欄が画面に入ったとき・閉じてから3分後(それぞれ1回だけ)。
  *   カードが開いているとき・フォームのモーダルが開いているときは何もしない
  * - 状態はこのタブの中だけ保存する(sessionStorage)。使えない環境でも動くよう読み書きは try/catch
@@ -20,7 +20,7 @@
   var closePop = document.getElementById('sv-pop-close');
   var closeModal = document.getElementById('sv-close');
   var tab = document.getElementById('sv-tab');
-  var hdBtn = document.getElementById('sv-hd-btn');
+  var band = document.getElementById('sv-band');
   var menuToggle = document.querySelector(pop.getAttribute('data-menu-toggle') || '#none');
   var contact = document.querySelector(pop.getAttribute('data-contact') || '#none');
   var KEY = 'naus_sv_pop';
@@ -84,7 +84,7 @@
   function showCard() {
     place();
     if (tab) tab.hidden = true;
-    if (hdBtn) hdBtn.hidden = true;
+    setBand(false);
     pop.classList.remove('is-in');
     pop.hidden = false;
     // 表示状態にしてから1フレーム後にクラスを付け、ふわっと出す
@@ -92,32 +92,21 @@
       requestAnimationFrame(function () { pop.classList.add('is-in'); });
     });
   }
-  // 閉じた状態の見た目(PC幅はタブ、スマホ幅はヘッダーのボタン)
+  // 閉じた状態の見た目(PC幅はタブ、スマホ幅はヘッダー下の帯)
   function renderClosed() {
     if (st.s !== 'closed') return;
     pop.hidden = true;
     pop.classList.remove('is-in');
     var mobile = isMobile();
     if (tab) tab.hidden = mobile;
-    showHeaderButton(mobile);
+    setBand(mobile);
     place();
   }
-  // ヘッダーのボタン: 出してみて、ロゴの文字と重なる・ヘッダーやロゴの高さが変わる・メニューのボタンが画面からはみ出すなら出さない
-  function showHeaderButton(mobile) {
-    if (!hdBtn) return;
-    if (!mobile) { hdBtn.hidden = true; return; }
-    var header = hdBtn.closest('header');
-    var logo = header ? header.querySelector('a') : null;
-    if (!header || !logo) { hdBtn.hidden = false; return; }
-    hdBtn.hidden = true;
-    var before = header.getBoundingClientRect().height, logoBefore = logo.getBoundingClientRect().height;
-    hdBtn.hidden = false;
-    var right = 0;
-    var spans = logo.querySelectorAll('span');
-    for (var i = 0; i < spans.length; i++) right = Math.max(right, spans[i].getBoundingClientRect().right);
-    var fits = hdBtn.getBoundingClientRect().left - right >= 6 && Math.abs(header.getBoundingClientRect().height - before) < 0.5 && Math.abs(logo.getBoundingClientRect().height - logoBefore) < 0.5
-      && (!menuToggle || menuToggle.getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5);
-    if (!fits) hdBtn.hidden = true;
+  // ヘッダー下の帯。出ている間は、ページ内リンクで移動したときに帯の下に隠れないよう、移動位置を帯の高さ分ずらす
+  function setBand(show) {
+    if (!band) return;
+    band.hidden = !show;
+    try { document.documentElement.style.scrollPaddingTop = show ? band.offsetHeight + 'px' : ''; } catch (e) {}
   }
   function reopen() {
     st.s = 'open';
@@ -180,7 +169,7 @@
     });
   }
   if (tab) tab.addEventListener('click', reopen);
-  if (hdBtn) hdBtn.addEventListener('click', reopen);
+  if (band) band.addEventListener('click', reopen);
 
   // ---- モーダル ----
   var lastFocus = null;

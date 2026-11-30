@@ -90,15 +90,16 @@
 .sv-tab:focus-visible { outline: 2px solid var(--sv-navy); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .sv-tab { transition: none; } }
 
-/* ---- ヘッダーのボタン(スマホ幅で×を押した後) ---- */
-.sv-hd-btn {
-  flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; height: 24px; padding: 0 7px;
-  border: 0; border-radius: 999px; background: #FCEEE3; color: #C0501A;
-  font-family: inherit; font-size: 10px; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; cursor: pointer;
+/* ---- ヘッダー下の帯(スマホ幅で×を押した後)。ヘッダーの中に置き、ヘッダーの真下にぶら下げる ---- */
+.sv-band {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 0;
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 28px; margin: 0; padding: 0 16px; box-sizing: border-box;
+  border: 0; background: #FCEEE3; color: #C0501A;
+  font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1; white-space: nowrap; cursor: pointer;
 }
-.sv-hd-btn[data-theme="crm"] { margin-left: 0; background: #FDF1E7; color: #C95E12; }
-.sv-hd-btn[hidden] { display: none; }
-.sv-hd-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.sv-band[data-theme="crm"] { background: #FDF1E7; color: #C95E12; }
+.sv-band[hidden] { display: none; }
+.sv-band:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 /* ---- モーダル ---- */
 .sv-overlay {

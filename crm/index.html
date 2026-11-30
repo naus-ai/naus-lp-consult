@@ -46,7 +46,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="#contact" class="gnav-btn" data-go="inquiry">問い合わせ</a>
     </nav>
     <a href="#mock" class="sp-try">体験</a>
-    <button type="button" class="sv-hd-btn" id="sv-hd-btn" data-theme="crm" hidden>【実画面を公開】</button>
     <button type="button" class="menu-btn" id="menu-btn" aria-label="メニュー" aria-expanded="false" aria-controls="sp-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#122442" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="menu-l1" d="M4 7h16"></path><path class="menu-l2" d="M4 12h16"></path><path class="menu-l3" d="M4 17h16"></path></svg></button>
   </div>
   <div class="try-tip" id="try-tip" role="note" hidden><span class="try-tip-txt">画面を操作して、構築を体験できます</span><button type="button" class="try-tip-x" aria-label="閉じる">×</button></div>
@@ -58,6 +57,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a href="#faq" class="sp-nav-link">よくある質問</a>
     <a href="#contact" class="sp-nav-btn" data-go="inquiry">問い合わせ</a>
   </nav>
+  <button type="button" class="sv-band" id="sv-band" data-theme="crm" hidden>【実画面を公開】</button>
 </header>
 
 <!-- ===== 1. ヒーロー ===== -->
@@ -672,7 +672,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="sv-overlay" id="sv-overlay" hidden>
     <div class="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" tabindex="-1">
       <button type="button" class="sv-close" id="sv-close" aria-label="閉じる">×</button>
-      <h2 class="sv-title" id="sv-title">セミナー録画のダウンロード</h2>
+      <h2 class="sv-title" id="sv-title">セミナー録画を視聴</h2>
       <img class="sv-modal-img" src="/assets/seminar-video/seminar-thumb.webp" width="960" height="362" alt="セミナーのサムネイル" loading="lazy">
       <form name="seminar-video" method="POST" action="/api/form" data-netlify="true" netlify-honeypot="bot-field" class="sv-form">
         <input type="hidden" name="form-name" value="seminar-video">

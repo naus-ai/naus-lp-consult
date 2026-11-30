@@ -509,7 +509,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header style="position:sticky;top:0;z-index:50;background:rgba(253,252,250,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(28,43,75,.08)">
   <div style="max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px">
     <a href="#page-top" aria-label="ページの先頭へ戻る" style="display:inline-flex;align-items:baseline;gap:8px;min-width:0;color:#1C2B4B;text-decoration:none"><span style="font-weight:900;font-size:clamp(15px,4vw,19px);letter-spacing:.02em;white-space:nowrap">ゼロからAI Academy</span><span style="font-weight:700;font-size:11px;letter-spacing:.06em;color:#8A8F9C;white-space:nowrap">by naus</span></a>
-    <button type="button" class="sv-hd-btn" id="sv-hd-btn" hidden>【実画面を公開】</button>
     <div class="header-right">
       <nav class="header-nav">
         <a href="#solution" style="color:#1C2B4B;text-decoration:none;font-weight:700;font-size:14px">サービス</a>
@@ -531,6 +530,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="#contact" class="mm-link">問い合わせ</a>
       <a href="https://calendar.app.google/F6qpCXCqKXQDYe5D8" target="_blank" rel="noopener" class="mm-link">無料相談</a>
     </nav>
+  <button type="button" class="sv-band" id="sv-band" hidden>【実画面を公開】</button>
 </header>
 <div id="mm-scrim" class="mm-scrim" hidden></div>
 
@@ -1904,7 +1904,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="sv-overlay" id="sv-overlay" hidden>
     <div class="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" tabindex="-1">
       <button type="button" class="sv-close" id="sv-close" aria-label="閉じる">×</button>
-      <h2 class="sv-title" id="sv-title">セミナー録画のダウンロード</h2>
+      <h2 class="sv-title" id="sv-title">セミナー録画を視聴</h2>
       <img class="sv-modal-img" src="/assets/seminar-video/seminar-thumb.webp" width="960" height="362" alt="セミナーのサムネイル" loading="lazy">
       <form name="seminar-video" method="POST" action="/api/form" data-netlify="true" netlify-honeypot="bot-field" class="sv-form">
         <input type="hidden" name="form-name" value="seminar-video">
