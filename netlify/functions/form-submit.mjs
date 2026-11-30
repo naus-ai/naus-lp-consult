@@ -32,7 +32,10 @@ export const THANKS = {
   'crm-download': '/crm/thanks/',
   'crm-contact': '/crm/contact-thanks/',
   'crm-doc-pdf': null,
+  'seminar-video': '/seminar-video-thanks.html',
 };
+// Netlify のフォームに記録するだけで、受付窓口・Slack には送らないフォーム
+export const RECORD_ONLY = new Set(['seminar-video']);
 // 受付窓口に送らない項目（ここで足す印・迷惑対策の欄・Netlify が足す項目）
 const NOT_FORWARDED = new Set(['bot-field', 'ip', 'user_agent', 'referrer', 'via']);
 
@@ -156,6 +159,8 @@ export default async (req, context) => {
     if (robot) {
       console.error('form-submit: 迷惑対策の欄に値があるため、受付窓口には送りません');
       await recordToNetlify(origin, fields, true);
+    } else if (RECORD_ONLY.has(formName)) {
+      await recordToNetlify(origin, fields, !refused);
     } else if (refused) {
       console.error('form-submit: 決まりに合わない送信を、Netlify に送り直します', refused);
       await recordToNetlify(origin, fields, false);
