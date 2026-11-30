@@ -92,8 +92,15 @@
 .sv-tab:focus-visible { outline: 2px solid var(--sv-navy); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .sv-tab { transition: none; } }
 
-/* ---- メニューの項目(スマホ幅で×を押した後) ---- */
-.sv-menu-item[hidden] { display: none !important; }
+/* ---- ヘッダーのボタン(スマホ幅で×を押した後) ---- */
+.sv-hd-btn {
+  flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; height: 24px; padding: 0 7px;
+  border: 0; border-radius: 999px; background: #FCEEE3; color: #C0501A;
+  font-family: inherit; font-size: 10px; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.sv-hd-btn[data-theme="crm"] { margin-left: 0; background: #FDF1E7; color: #C95E12; }
+.sv-hd-btn[hidden] { display: none; }
+.sv-hd-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* ---- モーダル ---- */
 .sv-overlay {
