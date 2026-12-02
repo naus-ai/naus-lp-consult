@@ -40,7 +40,8 @@
     gos[k].addEventListener('click', function (e) {
       e.preventDefault();
       setTab(this.getAttribute('data-go'));
-      if (contact) window.scrollTo({ top: contact.getBoundingClientRect().top + window.scrollY - (headerInner ? headerInner.offsetHeight : 72), behavior: 'smooth' });
+      var svBand = document.getElementById('sv-band');
+      if (contact) window.scrollTo({ top: contact.getBoundingClientRect().top + window.scrollY - (headerInner ? headerInner.offsetHeight : 72) - (svBand && !svBand.hidden ? svBand.offsetHeight : 0), behavior: 'smooth' });
     });
   }
 

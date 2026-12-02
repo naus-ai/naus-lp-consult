@@ -12,7 +12,7 @@ const SOURCE_JS = readFileSync(new URL('../../assets/source-fields/source-fields
 const BOOKING_JS = readFileSync(new URL('../../assets/booking/booking.js', import.meta.url), 'utf8');
 
 const FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'landing_page', 'referrer_host', 'doc_code'];
-const FORMS = ['document-download', 'contact', 'shigyo-download', 'shigyo-contact', 'crm-download', 'crm-contact', 'crm-doc-pdf'];
+const FORMS = ['document-download', 'contact', 'shigyo-download', 'shigyo-contact', 'crm-download', 'crm-contact', 'crm-doc-pdf', 'seminar-video'];
 const SITE = 'https://lp.example.test';
 
 // 保存領域の偽物。broken を true にすると、読み書きが投げる（プライベートのタブ・アプリの中のブラウザ）

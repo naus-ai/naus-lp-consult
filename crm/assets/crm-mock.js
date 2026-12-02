@@ -22,7 +22,8 @@
       if (!mockSec) return;
       e.preventDefault();
       hideTip();
-      var top = mockSec.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0);
+      var svBand = document.getElementById('sv-band');
+      var top = mockSec.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0) - (svBand && !svBand.hidden ? svBand.offsetHeight : 0);
       window.scrollTo({ top: top, behavior: reduce ? 'instant' : 'smooth' });
     });
   });

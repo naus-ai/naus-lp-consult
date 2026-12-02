@@ -21,6 +21,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/crm.css">
 <link rel="stylesheet" href="/assets/booking/booking.css">
+<link rel="stylesheet" href="/assets/seminar-video/seminar-video.css">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -56,6 +57,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a href="#faq" class="sp-nav-link">よくある質問</a>
     <a href="#contact" class="sp-nav-btn" data-go="inquiry">問い合わせ</a>
   </nav>
+  <button type="button" class="sv-band" id="sv-band" data-theme="crm" hidden>【実画面を公開】</button>
 </header>
 
 <!-- ===== 1. ヒーロー ===== -->
@@ -659,6 +661,55 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   });
 })();
 </script>
+<!-- ===== セミナー録画の案内 ===== -->
+<div class="sv" data-theme="crm">
+  <aside class="sv-pop" id="sv-pop" aria-label="セミナー録画のご案内" data-avoid="#fbar" data-menu-toggle="#menu-btn" data-contact="#contact" hidden>
+    <button type="button" class="sv-pop-close" id="sv-pop-close" aria-label="閉じる">×</button>
+    <p class="sv-pop-title"><strong><span>【実画面を公開】</span><span>非エンジニアが</span><span>自社専用</span><span>顧客管理ツール（CRM）を</span><span>「ほぼ1日」で</span><span>形にした方法を</span><span>公開中</span></strong><br><span class="sv-pop-sub"><span>今のCRMの</span><span>コスト・</span><span>二重管理に</span><span>悩む企業へ</span><span>ぜひご覧ください</span></span></p>
+    <button type="button" class="sv-pop-btn" id="sv-pop-open" aria-haspopup="dialog">動画を視聴</button>
+  </aside>
+  <button type="button" class="sv-tab" id="sv-tab" hidden>セミナー【実画面を公開】</button>
+  <div class="sv-overlay" id="sv-overlay" hidden>
+    <div class="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" tabindex="-1">
+      <button type="button" class="sv-close" id="sv-close" aria-label="閉じる">×</button>
+      <h2 class="sv-title" id="sv-title">セミナー録画を視聴</h2>
+      <img class="sv-modal-img" src="/assets/seminar-video/seminar-thumb.webp" width="960" height="362" alt="セミナーのサムネイル" loading="lazy">
+      <form name="seminar-video" method="POST" action="/api/form" data-netlify="true" netlify-honeypot="bot-field" class="sv-form">
+        <input type="hidden" name="form-name" value="seminar-video">
+        <input type="hidden" name="via" value="">
+        <input type="hidden" name="utm_source" value="">
+        <input type="hidden" name="utm_medium" value="">
+        <input type="hidden" name="utm_campaign" value="">
+        <input type="hidden" name="utm_content" value="">
+        <input type="hidden" name="utm_term" value="">
+        <input type="hidden" name="landing_page" value="">
+        <input type="hidden" name="referrer_host" value="">
+        <input type="hidden" name="doc_code" value="">
+        <p class="sv-hp"><label>この欄は空欄のままにしてください: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <div>
+          <label for="sv-company" class="sv-label">会社名<span class="sv-req">必須</span></label>
+          <input id="sv-company" name="company" type="text" required autocomplete="organization" class="sv-field">
+        </div>
+        <div>
+          <label for="sv-name" class="sv-label">氏名<span class="sv-req">必須</span></label>
+          <input id="sv-name" name="name" type="text" required autocomplete="name" class="sv-field">
+        </div>
+        <div>
+          <label for="sv-email" class="sv-label">メールアドレス<span class="sv-req">必須</span></label>
+          <input id="sv-email" name="email" type="email" required autocomplete="email" class="sv-field">
+        </div>
+        <div>
+          <label for="sv-tel" class="sv-label">電話番号<span class="sv-req">必須</span></label>
+          <input id="sv-tel" name="phone" type="tel" required autocomplete="tel" class="sv-field">
+        </div>
+        <button type="submit" class="sv-submit">送信して動画を見る</button>
+        <p class="sv-privacy">この動画は、11/13に開催したセミナーの内容です。</p>
+        <p class="sv-privacy">ご入力いただいた個人情報は、動画のご提供と、本サービスに関するご連絡のためにのみ利用します。詳細は<a href="https://www.naus.co.jp/2" target="_blank" rel="noopener">プライバシーポリシー</a>をご確認ください。</p>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="/assets/seminar-video/seminar-video.js" defer></script>
 <script src="/assets/source-fields/source-fields.js" defer></script>
 <script src="/assets/booking/booking.js" defer></script>
 </body>
