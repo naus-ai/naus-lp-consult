@@ -35,7 +35,7 @@ export const THANKS = {
   'seminar-video': '/seminar-video-thanks.html',
 };
 // Netlify のフォームに記録するだけで、受付窓口・Slack には送らないフォーム
-export const RECORD_ONLY = new Set(['seminar-video']);
+export const RECORD_ONLY = new Set([]);
 // 受付窓口に送らない項目（ここで足す印・迷惑対策の欄・Netlify が足す項目）
 const NOT_FORWARDED = new Set(['bot-field', 'ip', 'user_agent', 'referrer', 'via']);
 

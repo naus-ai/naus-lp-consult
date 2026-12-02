@@ -152,7 +152,7 @@ test('受け口：ふつうの送信は、決まったありがとうのペー�
     assert.equal(res.status, 303);
     assert.equal(res.headers.get('location'), path);
   }
-  assert.equal(log.intake.length, 6);
+  assert.equal(log.intake.length, 7);
   const sent = log.intake[0];
   assert.equal(sent.kind, 'form');
   assert.match(sent.id, /^[0-9a-f-]{36}$/);
@@ -162,25 +162,44 @@ test('受け口：ふつうの送信は、決まったありがとうのペー�
   assert.equal(sent.fields.utm_source, 'test');
   for (const dropped of ['ip', 'user_agent', 'referrer', 'bot-field', 'via']) assert.ok(!(dropped in sent.fields), dropped);
   assert.equal(log.slack.length, 0);
-  assert.equal(log.record.length, 6);
+  assert.equal(log.record.length, 7);
   assert.equal(log.record[0].url, `${SITE}/`);
   assert.equal(log.record[0].params.get('via'), 'form-submit'); // 送られてきた via は上書き
   assert.equal(log.record[0].params.get('email'), 'taro@example.test');
-  assert.equal(new Set(log.intake.map((i) => i.id)).size, 6);
+  assert.equal(new Set(log.intake.map((i) => i.id)).size, 7);
 });
 
-test('受け口：セミナー録画（seminar-video）は、送信後のページへ 303。Netlify には via=form-submit 付きで記録するだけで、受付窓口・Slack には送らない', async (t) => {
+test('受け口：セミナー録画（seminar-video）は、送信後のページへ 303。ほかのフォームと同じく、受付窓口に送り、Netlify には via=form-submit 付きで記録する。届けば Slack には送らない', async (t) => {
   const log = setup(t);
-  assert.ok(RECORD_ONLY.has('seminar-video'));
-  const res = await formSubmit(post({ ...FIELDS, 'form-name': 'seminar-video' }), ctx());
+  assert.ok(!RECORD_ONLY.has('seminar-video'));
+  const res = await formSubmit(post({ ...FIELDS, 'form-name': 'seminar-video' }, { headers: { Referer: `${SITE}/crm/` } }), ctx());
   assert.equal(res.status, 303);
   assert.equal(res.headers.get('location'), '/seminar-video-thanks.html');
+  assert.equal(log.intake.length, 1);
+  const sent = log.intake[0];
+  assert.equal(sent.fields['form-name'], 'seminar-video');
+  assert.equal(sent.page, `${SITE}/crm/`);
+  for (const key of ['company', 'name', 'email', 'phone']) assert.ok(key in sent.fields, key);
+  for (const dropped of ['ip', 'bot-field', 'via']) assert.ok(!(dropped in sent.fields), dropped);
+  assert.equal(log.slack.length, 0);
   assert.equal(log.record.length, 1);
   assert.equal(log.record[0].params.get('form-name'), 'seminar-video');
   assert.equal(log.record[0].params.get('via'), 'form-submit');
-  assert.equal(log.intake.length, 0);
-  assert.equal(log.slack.length, 0);
 });
+
+for (const [label, intake] of [['500 を返す', 500], ['つながらない', 'down']]) {
+  test(`受け口：セミナー録画（seminar-video）で受付窓口が${label}なら、先頭に「⚠」と見出しを付けて Slack に1通だけ知らせ、お客様には 303`, async (t) => {
+    const log = setup(t, { intake });
+    const res = await formSubmit(post({ ...FIELDS, 'form-name': 'seminar-video' }), ctx());
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get('location'), '/seminar-video-thanks.html');
+    assert.equal(log.slack.length, 1);
+    assert.ok(log.slack[0].text.startsWith('⚠ CRM に送れなかったため、LP から直接知らせています\n*新しい動画視聴の登録（セミナー録画）*'));
+    assert.ok(log.slack[0].text.includes('取引先：架空株式会社'));
+    assert.ok(log.slack[0].text.includes('電話：03-0000-0000'));
+    assert.equal(log.record.length, 1);
+  });
+}
 
 test('受け口：この LP 以外のページから来た Referer は page に入れない', async (t) => {
   const log = setup(t);
