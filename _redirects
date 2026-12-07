@@ -1,0 +1,7 @@
+# Netlifyの転送の決まり（公開ディレクトリ＝リポジトリ直下に置く。_headers と同じ場所）
+# 1行に「元のパス  行き先  状態コード」。上から順に見て、最初に合った行を使う
+
+# noteのプロフィールに貼る短いURL。noteから来たと分かる目印（utm）つきのCRM構築LPへ転送する
+# utm_campaign は CRM のキャンペーン「note(CRMの発信)」と同じ note_crm（小文字）にする
+# 302（一時的な転送）にして、行き先を変えてもブラウザに古い転送が残らないようにする
+/note    /crm/?utm_source=note&utm_campaign=note_crm&utm_content=profile    302
