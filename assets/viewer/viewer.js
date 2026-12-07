@@ -104,8 +104,8 @@ function trackReading(list,count){
       shigyo:{expandAfterPages:[22],slideUp:true,companyLabel:'事務所名',noteTitle:'お気軽にご相談ください',noteItems:['・少しでも手作業をなくしたい方','・少人数で業務を回している事務所','・AI活用を進めていきたい方','・料金が気になる方']},  // 22=ご契約後の流れイメージ
       crm:{expandAfterPages:[5],slideUp:true,companyLabel:'会社名'},
       // 営業資料ページ(/crm-doc/): 資料の最後(最後のスライドの下端が画面に入った)でカードに広げる。
-      // ページ内に相談パネルが無いため、ボタンの文言・カードの見出しはページ内の既存の文言を使い、予約画面はここで指定した予約ページを行き先にする
-      crm_doc:{expandAtEnd:true,companyLabel:'会社名',ctaLabel:'無料相談を予約する（30分・オンライン）',cardTitle:'まずは30分の無料相談から',ctaHref:'https://calendar.app.google/F6qpCXCqKXQDYe5D8'}
+      // ページ内に相談パネルが無いため、ボタンの文言・カードの見出しはここで指定する。行き先の #booking はページ内の予約画面を開く(Googleの予約ページは使わない)
+      crm_doc:{expandAtEnd:true,companyLabel:'会社名',ctaLabel:'無料相談を予約する（30分・オンライン）',cardTitle:'まずは30分の無料相談から',ctaHref:'#booking'}
     }
   };
 
@@ -118,8 +118,7 @@ function trackReading(list,count){
     // ページ内に相談パネルのボタンが無い場合は、設定値から予約ボタンを作る(画面には出さず、複製の元にだけ使う)
     source=document.createElement('a');
     source.href=LP.ctaHref;
-    source.target='_blank';
-    source.rel='noopener';
+    if(LP.ctaHref.charAt(0)!=='#'){source.target='_blank';source.rel='noopener';} // #booking はページ内の予約画面を開くので、別タブにしない
     source.textContent=LP.ctaLabel||'';
   }
   if(!pages||!source)return;
@@ -248,8 +247,7 @@ function trackReading(list,count){
 
   var pick=el('a','dv-float-panel-btn','日程を選ぶ(30秒で完了)');
   pick.href=source.getAttribute('href');
-  pick.target='_blank';
-  pick.rel='noopener';
+  if(pick.getAttribute('href').charAt(0)!=='#'){pick.target='_blank';pick.rel='noopener';}
   pick.addEventListener('click',function(e){
     if(!validate()){e.preventDefault();updateSpace();return;}
     var patch={};
