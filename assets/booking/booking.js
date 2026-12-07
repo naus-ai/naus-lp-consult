@@ -19,8 +19,8 @@
   var IS_CRM=/^\/crm\//.test(location.pathname);
   // セミナー参加者向けの予約ページ(/crm/seminar/)。予約の内容は /crm/ と同じで、予定の説明欄の末尾に目印が付く(文言は受付処理側で決める)
   var IS_CRM_SEMINAR=/^\/crm\/seminar(\/|$)/.test(location.pathname);
-  // 予約画面の見出し。CRM構築LP(/crm/ 以下)だけ「無料診断」
-  var TITLE_TEXT=IS_CRM?'無料診断(30分・オンライン)のご予約':'無料相談(30分・オンライン)のご予約';
+  // 予約画面の見出し。全ページ共通(CRM構築LPも「無料相談」にそろえた。2026-12-07)
+  var TITLE_TEXT='無料相談(30分・オンライン)のご予約';
   var COMPANY_LABEL=SOURCE==='shigyo'?'事務所名':'会社名';
   // 日時を選ぶ画面の上に出す「無料相談の内容」。営業資料ページ(/crm-doc/)には出さない
   var CONSULT_ITEMS=(/^\/crm-doc\/?$/.test(location.pathname)||IS_CRM)?null:[
