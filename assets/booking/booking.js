@@ -1,9 +1,9 @@
 /*
  * 無料相談の予約画面(全ページ共通)
- * - ページ内の外部予約リンク(calendar.app.google)を押すと、外部に飛ばずにこの予約画面を開く
- *   (リンク自体は残してあるので、このファイルが読み込めない場合は従来どおり外部の予約ページが開く)
+ * - ページ内の外部予約リンク(calendar.app.google)と、href="#booking" のリンクを押すと、この予約画面を開く
+ *   (外部予約リンクは残してあるので、このファイルが読み込めない場合は従来どおり外部の予約ページが開く)
  * - 空き枠は /api/booking/slots、予約は /api/booking/create(Netlify Functions)を使う
- * - 予約APIが使えないときは、押されたリンクの外部予約ページを案内する
+ * - 予約APIが使えないときは、押されたリンクの外部予約ページを案内する。外部予約ページが無いとき(#booking のリンクなど)は、メールでの連絡を案内する
  * 入力値は、このタブ内の保存領域(sessionStorage の naus_lead)から読み書きする。URLには載せない
  */
 (function(){
@@ -12,6 +12,12 @@
   var EARLIEST_COUNT=3; // 上部「最短の候補」に出す件数
   var STORE_KEY='naus_lead';
   var EXTERNAL=/^https:\/\/calendar\.app\.google\//;
+  var CONTACT_MAIL='info@naus.co.jp'; // 外部予約ページが無いときに案内する連絡先
+  // 予約画面が使えないときに案内する外部予約ページ。同じサイトの中のURL(#booking など)は外部ページではないので使わない
+  function externalHref(f){
+    if(!f)return '';
+    try{var u=new URL(f,location.href);return /^https?:$/.test(u.protocol)&&u.origin!==location.origin?u.href:'';}catch(e){return '';}
+  }
   var SOURCE=location.pathname.indexOf('/shigyo')===0?'shigyo':'consult';
   // フォーム営業用の資料ページ(/shigyo/material/)。計測のpage_typeで区別するだけで、予約の内容は他のページと同じ
   var IS_MATERIAL=/^\/shigyo\/material\/?$/.test(location.pathname);
@@ -159,7 +165,7 @@
 
   function open(fallback,source){
     if(!overlay)build();
-    st.fallback=fallback||'';
+    st.fallback=externalHref(fallback);
     st.selected=null;st.from='';st.editing=false;st.notice='';st.sending=false;
     lastFocus=document.activeElement;
     prevOverflow=document.body.style.overflow;
@@ -173,7 +179,7 @@
   // ページ埋め込み: 読み込み時にそのまま表示する
   function startInline(fallback){
     if(!dialog)build();
-    st.fallback=fallback||'';
+    st.fallback=externalHref(fallback);
     st.open=true;
     track('booking_ui_open',{open_source:'inline'});
     loadSlots();
@@ -222,14 +228,26 @@
     if(st.notice){body.appendChild(el('p','bk-notice',st.notice));st.notice='';}
   }
 
-  // 予約APIが使えないとき: 押されたリンクの外部予約ページを案内する
+  // 外部予約ページが無いとき: メールでの連絡を案内するボタン
+  function mailButton(){
+    var a=el('a','bk-primary','メールで問い合わせる');
+    a.href='mailto:'+CONTACT_MAIL;
+    return a;
+  }
+  // 予約APIが使えないとき: 押されたリンクの外部予約ページを案内する(無ければメール)
   function renderFallback(reason){
     track('booking_error',{error_type:reason||'unavailable'});
     clear(body);
     var box=el('div','bk-done');
+    if(!st.fallback){
+      box.appendChild(el('p','bk-text','現在、この画面から予約を受け付けられません。お手数ですが、メール('+CONTACT_MAIL+')でご希望の日時をお知らせください。'));
+      box.appendChild(mailButton());
+      body.appendChild(box);
+      return;
+    }
     box.appendChild(el('p','bk-text','現在、この画面から予約を受け付けられません。お手数ですが、下のボタンから予約ページを開いてお申し込みください。'));
     var a=el('a','bk-primary','予約ページを開く');
-    a.href=st.fallback||'#';
+    a.href=st.fallback;
     a.target='_blank';
     a.rel='noopener';
     box.appendChild(a);
@@ -240,9 +258,15 @@
     clear(body);
     mockBanner();
     var box=el('div','bk-done');
+    if(!st.fallback){
+      box.appendChild(el('p','bk-text','現在、ご予約いただける日時がありません。お手数ですが、メール('+CONTACT_MAIL+')でご希望の日時をお知らせください。'));
+      box.appendChild(mailButton());
+      body.appendChild(box);
+      return;
+    }
     box.appendChild(el('p','bk-text','現在、ご予約いただける日時がありません。お手数ですが、下のボタンから予約ページをご確認ください。'));
     var a=el('a','bk-primary','予約ページを開く');
-    a.href=st.fallback||'#';
+    a.href=st.fallback;
     a.target='_blank';
     a.rel='noopener';
     box.appendChild(a);
@@ -586,11 +610,11 @@
 
   var modal=createUI(null);
 
-  // ---- 外部予約リンクを、この予約画面を開く動作に切り替える ----
+  // ---- 外部予約リンクと #booking のリンクを、この予約画面を開く動作に切り替える ----
   document.addEventListener('click',function(e){
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
-    if(!a||!EXTERNAL.test(a.href))return;
+    if(!a||!(EXTERNAL.test(a.href)||a.getAttribute('href')==='#booking'))return;
     if(a.closest('.bk-overlay,.bk-inline'))return; // 予約画面の中の「予約ページを開く」は外部ページをそのまま開く
     e.preventDefault();
     var c=a.classList;
