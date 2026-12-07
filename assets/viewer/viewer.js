@@ -23,7 +23,7 @@ function nausTrack(event,params){
   var LINKS={
     consult:[{page:22,left:50.52,top:68.84,width:31.51,height:6.39,label:'無料相談の予約画面を開く'}],
     shigyo:[{page:24,left:50.52,top:68.84,width:31.51,height:6.39,label:'無料相談の予約画面を開く'}],
-    crm:[{page:30,left:69.53,top:45.28,width:18.75,height:4.07,label:'無料診断の予約画面を開く'}]
+    crm:[{page:20,left:62.5,top:31.48,width:30.73,height:10.19,label:'無料相談の予約画面を開く'}]
   };
   var root=document.querySelector('[data-viewer]');
   if(!root)return;
@@ -264,7 +264,7 @@ function trackReading(list,count){
   var mini=el('button','dv-float-mini');
   mini.type='button';
   mini.hidden=true;
-  mini.setAttribute('aria-label',root.getAttribute('data-viewer')==='crm'?'無料診断の予約ボタンを表示する':'無料相談の予約ボタンを表示する');
+  mini.setAttribute('aria-label','無料相談の予約ボタンを表示する');
   mini.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"></rect><path d="M3 9.5h18M8 2.5v4M16 2.5v4"></path></svg>';
 
   wrap.appendChild(card);
