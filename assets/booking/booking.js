@@ -630,9 +630,11 @@
 
   window.nausBooking={open:modal.open,close:modal.close};
 
-  // 資料ページ(/document/、/shigyo/document/、/shigyo/material/)だけ: URLの末尾が #booking なら、読み込み後に予約画面を開く
-  // (#booking 以外のURLの値は読まない)
-  if(location.hash==='#booking'&&(/^\/(shigyo\/|crm\/)?document\/?$/.test(location.pathname)||IS_MATERIAL||/^\/crm-doc\/?$/.test(location.pathname))){
+  // 次のページだけ: URLの末尾が #booking なら、読み込み後に予約画面を開く(#booking 以外のURLの値は読まない)
+  // - 資料ページ(/document/、/shigyo/document/、/crm/document/、/shigyo/material/、/crm-doc/)
+  // - CRM構築LPのトップ(/crm/ と /crm/index.html)。noteの記事・プロフィールのリンクから予約画面へすぐ進めるように(2026-12-07)
+  //   /crm/seminar/ など /crm/ の下のページは入れない
+  if(location.hash==='#booking'&&(/^\/(shigyo\/|crm\/)?document\/?$/.test(location.pathname)||IS_MATERIAL||/^\/crm-doc\/?$/.test(location.pathname)||/^\/crm\/(index\.html)?$/.test(location.pathname))){
     var src=document.querySelector('.dv-cta-btn')||document.querySelector('.dv-float-btn')||document.querySelector('a[href^="https://calendar.app.google/"]');
     modal.open(src?src.getAttribute('href'):'','hash');
   }
