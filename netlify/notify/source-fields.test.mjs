@@ -237,6 +237,25 @@ test('予約画面：localStorage が投げたら空を返す', () => {
   assert.deepEqual(loadBooking('/', fakeStorage({}, true)).read(), {});
 });
 
+test('note：/crm/?utm_source=note…#booking で来た記録を、/crm/ の予約画面が読んで送る', () => {
+  // note の記事の最後のリンク。# は URL の ? 以降に入らないので、目印の覚え方は # が無いときと同じ
+  const v = visit('/crm/?utm_source=note&utm_campaign=note_crm&utm_content=article01#booking', { referrer: 'https://note.com/naus/n/abc' });
+  const sent = loadBooking('/crm/', v.storage).read();
+  assert.deepEqual(sent, {
+    utm_source: 'note',
+    utm_medium: '',
+    utm_campaign: 'note_crm',
+    utm_content: 'article01',
+    utm_term: '',
+    landing_page: '/crm/',
+    referrer_host: 'note.com',
+    doc_code: '',
+  });
+  // 予約画面を閉じて、同じタブで /crm/ の中を動いてから予約しても、目印は残る（サイト内の移動では上書きしない）
+  visit('/crm/', { storage: v.storage, referrer: `${SITE}/crm/` });
+  assert.equal(loadBooking('/crm/', v.storage).read().utm_content, 'article01');
+});
+
 // ---- 資料ページ(/crm-doc/)の「PDF で保存」：Netlify のフォーム crm-doc-pdf にも送る ----
 test('crm-doc-pdf：隠しフォームは Netlify 用の指定と、必要な項目をすべて持つ', () => {
   const m = /<form name="crm-doc-pdf"[^>]*>([\s\S]*?)<\/form>/.exec(CRM_DOC_HTML);
