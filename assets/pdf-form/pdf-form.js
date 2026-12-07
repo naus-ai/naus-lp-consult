@@ -260,10 +260,10 @@
     box.appendChild(again);
 
     var act=el('div','bk-actions');
-    // 続けて無料診断を予約できるように、予約画面(booking.js)を開くボタンを出す
+    // 続けて無料相談を予約できるように、予約画面(booking.js)を開くボタンを出す
     var top=document.getElementById('cta-top');
     if(top&&BOOKING.test(top.href)&&window.nausBooking){
-      var b=el('button','bk-primary','無料診断を予約する（30分・オンライン）');
+      var b=el('button','bk-primary','無料相談を予約する（30分・オンライン）');
       b.type='button';
       b.addEventListener('click',function(){
         var href=top.href;

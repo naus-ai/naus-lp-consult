@@ -105,7 +105,7 @@ function trackReading(list,count){
       crm:{expandAfterPages:[5],slideUp:true,companyLabel:'会社名'},
       // 営業資料ページ(/crm-doc/): 資料の最後(最後のスライドの下端が画面に入った)でカードに広げる。
       // ページ内に相談パネルが無いため、ボタンの文言・カードの見出しはページ内の既存の文言を使い、予約画面はここで指定した予約ページを行き先にする
-      crm_doc:{expandAtEnd:true,companyLabel:'会社名',ctaLabel:'無料診断を予約する（30分・オンライン）',cardTitle:'まずは30分の無料診断から',ctaHref:'https://calendar.app.google/F6qpCXCqKXQDYe5D8'}
+      crm_doc:{expandAtEnd:true,companyLabel:'会社名',ctaLabel:'無料相談を予約する（30分・オンライン）',cardTitle:'まずは30分の無料相談から',ctaHref:'https://calendar.app.google/F6qpCXCqKXQDYe5D8'}
     }
   };
 
