@@ -1,17 +1,32 @@
-// 空き枠取得API: GET /api/booking/slots
-// 担当者カレンダーの埋まり状況と祝日から、予約できる枠を計算して返す
+// 空き枠取得API: GET /api/booking/slots（お打ち合わせは GET /api/booking/slots?kind=meeting）
+// 担当者カレンダーの埋まり状況と祝日から、予約できる枠を計算して返す。
+// 枠の長さ・刻み・受付時間は、予約の種類ごとの設定（booking/config.mjs の bookingConfig）で決める。
+// kind は決まった値（meeting）だけを受け付け、それ以外や無いときは無料相談の枠を返す
 import { decideMode, json, rateLimited, availableSlots, BOOKING } from '../booking/common.mjs';
+import { bookingConfig } from '../booking/config.mjs';
 import { toIso } from '../booking/slots.mjs';
+
+const KINDS = ['meeting'];
 
 export default async (req, context) => {
   if (req.method !== 'GET') return json(405, { error: 'method_not_allowed' });
   if (rateLimited('slots:' + ((context && context.ip) || ''), 60, 60 * 1000)) return json(429, { error: 'rate_limited' });
 
-  const m = decideMode(context);
+  let kind = '';
+  try {
+    const asked = new URL(req.url).searchParams.get('kind');
+    if (KINDS.includes(asked)) kind = asked;
+  } catch {
+    kind = '';
+  }
+  const cfg = bookingConfig(kind);
+
+  // 見るカレンダーは種類ごとに違う（お打ち合わせは無料相談とは別のカレンダー）
+  const m = decideMode(context, process.env, cfg.calendar);
   if (m.mode === 'unavailable') return json(503, { error: 'unavailable' });
 
   try {
-    const slots = await availableSlots(m, Date.now());
+    const slots = await availableSlots(m, Date.now(), cfg);
     return json(200, {
       mock: m.mode === 'mock',
       timeZone: BOOKING.timeZone,

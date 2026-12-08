@@ -1,5 +1,5 @@
 /*
- * 無料相談の予約画面(全ページ共通)
+ * 無料相談の予約画面(全ページ共通)。お打ち合わせのページ(/meeting/)でも、同じ画面を45分の枠で使う
  * - ページ内の外部予約リンク(calendar.app.google)と、href="#booking" のリンクを押すと、この予約画面を開く
  *   (外部予約リンクは残してあるので、このファイルが読み込めない場合は従来どおり外部の予約ページが開く)
  * - 空き枠は /api/booking/slots、予約は /api/booking/create(Netlify Functions)を使う
@@ -18,18 +18,22 @@
     if(!f)return '';
     try{var u=new URL(f,location.href);return /^https?:$/.test(u.protocol)&&u.origin!==location.origin?u.href:'';}catch(e){return '';}
   }
-  var SOURCE=location.pathname.indexOf('/shigyo')===0?'shigyo':'consult';
+  // お打ち合わせの予約ページ(/meeting/)。45分の枠で、予定の題・欄の名前が無料相談と違う
+  var IS_MEETING=/^\/meeting(\/|$)/.test(location.pathname);
+  var SOURCE=IS_MEETING?'meeting':location.pathname.indexOf('/shigyo')===0?'shigyo':'consult';
+  if(IS_MEETING)API_SLOTS+='?kind=meeting'; // 空き枠は、お打ち合わせの長さ・受付時間で出す
   // フォーム営業用の資料ページ(/shigyo/material/)。計測のpage_typeで区別するだけで、予約の内容は他のページと同じ
   var IS_MATERIAL=/^\/shigyo\/material\/?$/.test(location.pathname);
   // CRM構築LP(/crm/ 以下)。予約の内容は通常LPと同じ(source は consult)で、計測の lp_type だけ crm にして区別する
   var IS_CRM=/^\/crm\//.test(location.pathname);
   // セミナー参加者向けの予約ページ(/crm/seminar/)。予約の内容は /crm/ と同じで、予定の説明欄の末尾に目印が付く(文言は受付処理側で決める)
   var IS_CRM_SEMINAR=/^\/crm\/seminar(\/|$)/.test(location.pathname);
-  // 予約画面の見出し。全ページ共通(CRM構築LPも「無料相談」にそろえた。2026-12-07)
-  var TITLE_TEXT='無料相談(30分・オンライン)のご予約';
-  var COMPANY_LABEL=SOURCE==='shigyo'?'事務所名':'会社名';
-  // 日時を選ぶ画面の上に出す「無料相談の内容」。営業資料ページ(/crm-doc/)には出さない
-  var CONSULT_ITEMS=(/^\/crm-doc\/?$/.test(location.pathname)||IS_CRM)?null:[
+  // 予約画面の見出し。お打ち合わせのページ以外は共通(CRM構築LPも「無料相談」にそろえた。2026-12-07)
+  var TITLE_TEXT=IS_MEETING?'お打ち合わせ(45分・オンライン)のご予約':'無料相談(30分・オンライン)のご予約';
+  var COMPANY_LABEL=IS_MEETING?'組織名':SOURCE==='shigyo'?'事務所名':'会社名';
+  var MESSAGE_LABEL=IS_MEETING?'お打ち合わせで話したいこと':'相談したい内容';
+  // 日時を選ぶ画面の上に出す「無料相談の内容」。営業資料ページ(/crm-doc/)・お打ち合わせのページには出さない
+  var CONSULT_ITEMS=(/^\/crm-doc\/?$/.test(location.pathname)||IS_CRM||IS_MEETING)?null:[
     SOURCE==='shigyo'?'・今の事務所の仕事の流れを伺い、業務の棚卸しの進め方をご相談。（AI活用の土台になる大切な工程です）':'・今の仕事の流れを伺い、業務の棚卸しの進め方をご相談。（AI活用の土台になる大切な工程です）',
     '・AIに任せられそうな作業の見立て。',
     '・実際のAI活用に向けた、弊社の関わり方と支援内容のご説明。',
@@ -77,10 +81,10 @@
 
   // ---- 流入元(UTM など) ----
   // assets/source-fields/source-fields.js がこのブラウザの localStorage に30日間覚えた8項目(utm 5つ・landing_page・referrer_host・doc_code)を、予約と一緒に送る。
-  // 保存先は商品(ページのまとまり)ごと: /shigyo/ 以下は naus_source_shigyo、/crm/ 以下と /crm-doc/ は naus_source_crm、それ以外は naus_source_consult(source-fields.js と同じ決まり。読み込みの順が決まらないため、関数は共有せず両方に書く)
+  // 保存先は商品(ページのまとまり)ごと: /shigyo/ 以下は naus_source_shigyo、/crm/ 以下と /crm-doc/ は naus_source_crm、/meeting/ は naus_source_meeting、それ以外は naus_source_consult(source-fields.js と同じ決まり。読み込みの順が決まらないため、関数は共有せず両方に書く)
   // 読むだけで、書き換え・消去はしない(保存の決まりは source-fields.js のとおり。30日を過ぎたものは無いものとして扱う)。古い naus_source は読まない
   function sourceKey(p){
-    return /^\/shigyo(\/|$)/.test(p)?'naus_source_shigyo':/^\/(crm|crm-doc)(\/|$)/.test(p)?'naus_source_crm':'naus_source_consult';
+    return /^\/shigyo(\/|$)/.test(p)?'naus_source_shigyo':/^\/(crm|crm-doc)(\/|$)/.test(p)?'naus_source_crm':/^\/meeting(\/|$)/.test(p)?'naus_source_meeting':'naus_source_consult';
   }
   var SOURCE_STORE=sourceKey(location.pathname);
   var SOURCE_TTL=30*DAY;
@@ -98,7 +102,7 @@
     try{
       var p=location.pathname;
       var d={event:event,lp_type:IS_CRM?'crm':SOURCE,
-        page_type:/\/crm\/seminar/.test(p)?'crm_seminar':/\/crm-doc/.test(p)?'crm_doc':/\/shigyo\/material/.test(p)?'form_sales':/contact-thanks/.test(p)?'contact_thanks':/\/thanks/.test(p)?'thanks':/\/document/.test(p)?'document':'lp'};
+        page_type:IS_MEETING?'meeting':/\/crm\/seminar/.test(p)?'crm_seminar':/\/crm-doc/.test(p)?'crm_doc':/\/shigyo\/material/.test(p)?'form_sales':/contact-thanks/.test(p)?'contact_thanks':/\/thanks/.test(p)?'thanks':/\/document/.test(p)?'document':'lp'};
       if(st.mock)d.is_mock=true;
       if(params)for(var k in params)d[k]=params[k];
       (window.dataLayer=window.dataLayer||[]).push(d);
@@ -112,14 +116,19 @@
   function build(){
     if(INLINE){
       // ページ埋め込み: 枠・見出し・本文だけ(閉じるボタン・背景の暗転なし)
+      // 埋め込み場所に data-booking-labelledby(ページの見出しのid)があれば、枠の見出しは出さず、ページの見出しを枠の名前にする(お打ち合わせのページ)
+      var pageTitle=mount.getAttribute('data-booking-labelledby');
+      pageTitle=pageTitle&&document.getElementById(pageTitle)?pageTitle:'';
       dialog=el('section','bk-inline');
-      dialog.setAttribute('aria-labelledby',IDP+'title');
-      var ih=el('div','bk-head');
-      var it=el('h2','bk-title',TITLE_TEXT);
-      it.id=IDP+'title';
-      ih.appendChild(it);
+      dialog.setAttribute('aria-labelledby',pageTitle||IDP+'title');
       body=el('div','bk-body');
-      dialog.appendChild(ih);
+      if(!pageTitle){
+        var ih=el('div','bk-head');
+        var it=el('h2','bk-title',TITLE_TEXT);
+        it.id=IDP+'title';
+        ih.appendChild(it);
+        dialog.appendChild(ih);
+      }
       dialog.appendChild(body);
       mount.appendChild(dialog);
       NARROW.addEventListener&&NARROW.addEventListener('change',function(){if(st.open&&!st.selected&&st.slots.length)renderSelect();});
@@ -449,9 +458,9 @@
       box.appendChild(wrap);
       inputs[f.key]=inp;
     });
-    // 相談内容(任意)
+    // 相談内容・お打ち合わせで話したいこと(任意)
     var mw=el('div','bk-field-full');
-    var mlab=el('label','bk-label','相談したい内容');
+    var mlab=el('label','bk-label',MESSAGE_LABEL);
     mlab.setAttribute('for',IDP+'f-message');
     var opt=el('em','is-opt','任意');
     mlab.appendChild(opt);
