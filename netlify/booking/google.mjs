@@ -31,13 +31,31 @@ async function errorReason(res) {
   }
 }
 
-export function readEnv(env = process.env) {
-  return {
+// 一緒に招待する人のメールアドレス（カンマ区切り）。形の合わないものは使わない。多くても5人
+const GUEST_EMAIL = /^[^\s@<>()"',;:\\]+@[^\s@<>()"',;:\\]+\.[^\s@<>()"',;:\\]{2,}$/;
+function guestEmails(v) {
+  return String(v || '').split(',').map((s) => s.trim()).filter((s) => GUEST_EMAIL.test(s)).slice(0, 5);
+}
+
+// calendar：予約の種類ごとのカレンダーの区別（config.mjs の KIND_SETTINGS の calendar）。
+//  ''      … 無料相談。BOOKING_CALENDAR_ID の空きを見て、予定もそこに入れる
+//  meeting … お打ち合わせ。MEETING_CALENDAR_ID と MEETING_GUEST_EMAILS の人が全員空いている枠だけ出し、
+//            予定は MEETING_CALENDAR_ID に入れて、MEETING_GUEST_EMAILS の人も招待する。
+//            MEETING_CALENDAR_ID が無ければ、無料相談のカレンダーには入れず、鍵がないのと同じに扱う
+// calendarIds：空きを見るカレンダー（予定を入れるカレンダーと、一緒に招待する人）
+export function readEnv(env = process.env, calendar = '') {
+  const keys = {
     clientId: env.GOOGLE_CLIENT_ID || '',
     clientSecret: env.GOOGLE_CLIENT_SECRET || '',
     refreshToken: env.GOOGLE_REFRESH_TOKEN || '',
-    calendarId: env.BOOKING_CALENDAR_ID || '',
   };
+  if (calendar === 'meeting') {
+    const calendarId = env.MEETING_CALENDAR_ID || '';
+    const guests = guestEmails(env.MEETING_GUEST_EMAILS).filter((g) => g !== calendarId);
+    return { ...keys, calendarId, guests, calendarIds: calendarId ? [calendarId, ...guests] : [] };
+  }
+  const calendarId = env.BOOKING_CALENDAR_ID || '';
+  return { ...keys, calendarId, guests: [], calendarIds: calendarId ? [calendarId] : [] };
 }
 
 export function hasCredentials(e) {
@@ -82,23 +100,35 @@ async function call(e, path, { method = 'GET', query, body } = {}) {
   return res.json();
 }
 
-// 担当者カレンダーの埋まっている時間帯
+// 一度に問い合わせる期間の上限（長い期間は分けて問い合わせる）
+const FREEBUSY_CHUNK_MS = 30 * 24 * 60 * 60 * 1000;
+
+// 担当者カレンダーの埋まっている時間帯（空きを見るカレンダーすべての分をまとめる）。
+// どれか1つでも空きが読めなければ、エラーにする（読めない人の予定と重なる枠を出さないため）
 export async function getBusy(e, startMs, endMs) {
-  const data = await call(e, '/freeBusy', {
-    method: 'POST',
-    body: {
-      timeMin: new Date(startMs).toISOString(),
-      timeMax: new Date(endMs).toISOString(),
-      timeZone: BOOKING.timeZone,
-      items: [{ id: e.calendarId }],
-    },
-  });
-  const cal = data.calendars && data.calendars[e.calendarId];
-  if (!cal) throw new GoogleError('freeBusy calendar', 502, 'calendar_missing_in_response');
-  if (cal.errors && cal.errors.length) {
-    throw new GoogleError('freeBusy calendar', 502, cal.errors.map((x) => safeName(x.reason)).filter(Boolean).join(',') || 'unknown');
+  const ids = e.calendarIds && e.calendarIds.length ? e.calendarIds : [e.calendarId];
+  const busy = [];
+  for (let from = startMs; from < endMs; from += FREEBUSY_CHUNK_MS) {
+    const to = Math.min(from + FREEBUSY_CHUNK_MS, endMs);
+    const data = await call(e, '/freeBusy', {
+      method: 'POST',
+      body: {
+        timeMin: new Date(from).toISOString(),
+        timeMax: new Date(to).toISOString(),
+        timeZone: BOOKING.timeZone,
+        items: ids.map((id) => ({ id })),
+      },
+    });
+    for (const id of ids) {
+      const cal = data.calendars && data.calendars[id];
+      if (!cal) throw new GoogleError('freeBusy calendar', 502, 'calendar_missing_in_response');
+      if (cal.errors && cal.errors.length) {
+        throw new GoogleError('freeBusy calendar', 502, cal.errors.map((x) => safeName(x.reason)).filter(Boolean).join(',') || 'unknown');
+      }
+      for (const b of cal.busy || []) busy.push({ start: Date.parse(b.start), end: Date.parse(b.end) });
+    }
   }
-  return (cal.busy || []).map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }));
+  return busy;
 }
 
 // Googleの「日本の祝日」カレンダーの予定が、国民の祝日(振替休日を含む)かどうか

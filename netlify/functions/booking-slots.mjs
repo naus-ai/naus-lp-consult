@@ -12,9 +12,6 @@ export default async (req, context) => {
   if (req.method !== 'GET') return json(405, { error: 'method_not_allowed' });
   if (rateLimited('slots:' + ((context && context.ip) || ''), 60, 60 * 1000)) return json(429, { error: 'rate_limited' });
 
-  const m = decideMode(context);
-  if (m.mode === 'unavailable') return json(503, { error: 'unavailable' });
-
   let kind = '';
   try {
     const asked = new URL(req.url).searchParams.get('kind');
@@ -23,6 +20,10 @@ export default async (req, context) => {
     kind = '';
   }
   const cfg = bookingConfig(kind);
+
+  // 見るカレンダーは種類ごとに違う（お打ち合わせは無料相談とは別のカレンダー）
+  const m = decideMode(context, process.env, cfg.calendar);
+  if (m.mode === 'unavailable') return json(503, { error: 'unavailable' });
 
   try {
     const slots = await availableSlots(m, Date.now(), cfg);

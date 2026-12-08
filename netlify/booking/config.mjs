@@ -16,9 +16,11 @@ export const BOOKING = {
 };
 
 // 予約の種類ごとに、上の BOOKING から変える値。ここに無い種類・無い値は BOOKING のまま
-//  meeting … お打ち合わせ（/meeting/ のページ）。45分・始まりは30分ごと・最後の枠は 17:00〜17:45。見るカレンダーは無料相談と同じ
+//  meeting … お打ち合わせ（/meeting/ のページ）。45分・始まりは30分ごと・最後の枠は 17:00〜17:45。
+//            前後のあけ時間なし・24時間前で締め切り・60日先まで。
+//            calendar: 'meeting' … 無料相談とは別のカレンダーを使う（環境変数 MEETING_CALENDAR_ID・MEETING_GUEST_EMAILS。google.mjs の readEnv）
 export const KIND_SETTINGS = {
-  meeting: { slotMinutes: 45, stepMinutes: 30, dayEnd: '18:00' },
+  meeting: { slotMinutes: 45, stepMinutes: 30, dayEnd: '18:00', bufferMinutes: 0, minLeadHours: 24, maxDaysAhead: 60, calendar: 'meeting' },
 };
 
 // 種類（予約の API が決める source）ごとの設定値

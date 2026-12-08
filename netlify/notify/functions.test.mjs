@@ -10,6 +10,7 @@ import bookingSlots from '../functions/booking-slots.mjs';
 import { mockBusy, validateBooking } from '../booking/common.mjs';
 import { bookingConfig } from '../booking/config.mjs';
 import { computeSlots, toIso } from '../booking/slots.mjs';
+import { readEnv } from '../booking/google.mjs';
 import { buildNewLeadMessage, formatJst } from './new-lead-message.mjs';
 
 const SITE = 'https://ai.naus.co.jp';
@@ -19,6 +20,8 @@ const GOOGLE = {
   GOOGLE_CLIENT_SECRET: 'test-client-secret',
   GOOGLE_REFRESH_TOKEN: 'test-refresh-token',
   BOOKING_CALENDAR_ID: 'calendar@example.test',
+  MEETING_CALENDAR_ID: 'meeting-host@example.test',
+  MEETING_GUEST_EMAILS: 'meeting-guest@example.test',
 };
 const INTAKE_ENV = { INTAKE_URL: 'https://intake.example.test', INTAKE_KEY: 'test-intake-key' }; // 架空の受付窓口
 const NO_GOOGLE = Object.fromEntries(Object.keys(GOOGLE).map((key) => [key, undefined]));
@@ -157,10 +160,12 @@ test('フォームの送信：知らせないフォーム・読めない中身�
 //  busy：埋まっている時間帯 / earlier：ほぼ同時に別の予約が先に入った / insertFails：予定を作るときに Google がエラー
 //  slack：Slack の返事（200・500 などの番号か、'down' ＝つながらない）
 //  intake：CRM の受付窓口の返事（201・500 などの番号か、'down' ＝つながらない）。既定は 500（届かない）＝予備の Slack に出る
+//  busyErrors：空きを読めないカレンダー（{ カレンダーID: 'notFound' など }）
 //  log.slack は先頭の「⚠」の行を除いた知らせ、log.slackRaw は送った知らせそのまま、log.intake は受付窓口に送った中身
-function fakeServices(t, { busy = [], earlier = false, insertFails = false, slack = 200, intake = 500, noMeet = false, getEventFails = false, listFails = false, delayMs = 0 } = {}) {
+//  log.freeBusy は空きを問い合わせた中身、log.eventCalendars は予定を作ったカレンダー
+function fakeServices(t, { busy = [], busyErrors = {}, earlier = false, insertFails = false, slack = 200, intake = 500, noMeet = false, getEventFails = false, listFails = false, delayMs = 0 } = {}) {
   setEnv(t, INTAKE_ENV);
-  const log = { events: [], deleted: 0, slack: [], slackRaw: [], intake: [] };
+  const log = { events: [], deleted: 0, slack: [], slackRaw: [], intake: [], freeBusy: [], eventCalendars: [] };
   let created = null;
   t.mock.method(globalThis, 'fetch', async (input, init = {}) => {
     const url = new URL(String(input));
@@ -180,7 +185,11 @@ function fakeServices(t, { busy = [], earlier = false, insertFails = false, slac
     }
     if (url.origin === 'https://oauth2.googleapis.com') return Response.json({ access_token: 'test-token', expires_in: 3600 });
     if (url.pathname.endsWith('/freeBusy')) {
-      return Response.json({ calendars: { [GOOGLE.BOOKING_CALENDAR_ID]: { busy } } });
+      const asked = JSON.parse(init.body);
+      log.freeBusy.push(asked);
+      const calendars = {};
+      for (const { id } of asked.items) calendars[id] = busyErrors[id] ? { errors: [{ domain: 'global', reason: busyErrors[id] }] } : { busy };
+      return Response.json({ calendars });
     }
     if (url.pathname.includes('holiday')) return Response.json({ items: [] });
     if (method === 'DELETE') {
@@ -191,6 +200,7 @@ function fakeServices(t, { busy = [], earlier = false, insertFails = false, slac
       if (insertFails) return Response.json({ error: { status: 'INTERNAL' } }, { status: 500 });
       const event = JSON.parse(init.body);
       log.events.push(event);
+      log.eventCalendars.push(decodeURIComponent(url.pathname.split('/calendars/')[1].split('/')[0]));
       created = { ...event, id: 'test-event', created: new Date().toISOString(), ...(noMeet ? {} : { hangoutLink: 'https://meet.google.com/test' }) };
       return Response.json(created);
     }
@@ -612,13 +622,28 @@ test('お打ち合わせ：枠は45分・始まりは30分ごと・最後は 17:
   const consult = computeSlots({ now }).filter((s) => toIso(s.start).startsWith('2026-12-15'));
   assert.equal(consult.length, 18);
   assert.equal(toIso(consult.at(-1).end), '2026-12-15T19:00:00+09:00');
-  // 前後15分あけるのは同じ：12:00〜13:00 が埋まっていたら、11:00〜11:45 は取れて 11:30〜12:15 と 12:30・13:00 始まりは取れない
+  // 前後のあけ時間はなし：12:00〜13:00 が埋まっていたら、11:00〜11:45 と 13:00 始まりは取れて、11:30・12:00・12:30 始まりは取れない
   const lunch = [{ start: Date.parse('2026-12-15T12:00:00+09:00'), end: Date.parse('2026-12-15T13:00:00+09:00') }];
   const starts = computeSlots({ now, busy: lunch, cfg: MEETING_CFG })
     .filter((s) => toIso(s.start).startsWith('2026-12-15')).map((s) => toIso(s.start).slice(11, 16));
   assert.ok(starts.includes('11:00'));
-  for (const t of ['11:30', '12:00', '12:30', '13:00']) assert.ok(!starts.includes(t), t);
-  assert.ok(starts.includes('13:30'));
+  for (const t of ['11:30', '12:00', '12:30']) assert.ok(!starts.includes(t), t);
+  assert.ok(starts.includes('13:00'));
+  // 無料相談は前後15分あけたまま：12:00〜13:00 が埋まっていたら、13:00 始まりは取れない
+  const consultStarts = computeSlots({ now, busy: lunch })
+    .filter((s) => toIso(s.start).startsWith('2026-12-15')).map((s) => toIso(s.start).slice(11, 16));
+  assert.ok(!consultStarts.includes('13:00'));
+  assert.ok(consultStarts.includes('13:30'));
+});
+
+test('お打ち合わせ：24時間前で締め切り、60日先まで予約できる。無料相談は12時間前・14日先のまま', () => {
+  const now = Date.parse('2026-12-14T21:00:00+09:00'); // 月曜の21時
+  const meeting = computeSlots({ now, cfg: MEETING_CFG });
+  assert.equal(toIso(meeting[0].start), '2026-12-16T10:00:00+09:00'); // 火曜の朝は24時間を切っている
+  assert.equal(toIso(meeting.at(-1).start), '2027-02-12T17:00:00+09:00'); // 60日後（金曜）の最後の枠まで
+  const consult = computeSlots({ now });
+  assert.equal(toIso(consult[0].start), '2026-12-15T10:00:00+09:00');
+  assert.equal(toIso(consult.at(-1).start), '2026-12-28T18:30:00+09:00'); // 14日後まで
 });
 
 test('お打ち合わせ：空き枠の API は ?kind=meeting のときだけ45分の枠を返す。知らない kind は無料相談の枠', async (t) => {
@@ -695,17 +720,79 @@ test('お打ち合わせ：無料相談の枠（30分・18:30 始まりなど）
   const log = fakeServices(t, { intake: 201 });
   const consultLast = farSlot(); // 18:30〜19:00
   assert.equal((await bookingCall(meetingLead(consultLast))).status, 409);
-  // 45分の枠の始まりが無料相談の枠と同じ時刻なら、無料相談としては30分で入る（種類は source で決まる）
-  const meetingSlot = farMeetingSlot();
-  const res = await bookingCall(lead(meetingSlot));
+  // 45分の枠の始まりが無料相談の枠と同じ時刻なら、無料相談としては30分で入る（種類は source で決まる）。
+  // お打ち合わせは60日先まで出るので、無料相談の14日の中にある 17:00 始まりの枠で確かめる
+  const meetingStarts = new Set(computeSlots({ now: Date.now(), cfg: MEETING_CFG }).map((s) => s.start));
+  const sameStart = computeSlots({ now: Date.now() }).filter((s) => meetingStarts.has(s.start)).at(-1);
+  const res = await bookingCall(lead(sameStart));
   assert.equal(res.status, 200);
-  assert.equal(Date.parse((await res.json()).end) - meetingSlot.start, 30 * 60 * 1000);
+  assert.equal(Date.parse((await res.json()).end) - sameStart.start, 30 * 60 * 1000);
   assert.equal(log.events.length, 1);
   assert.equal(log.events[0].summary, '【ゼロからAI Academy無料相談】架空株式会社 架空 太郎様');
+  assert.deepEqual(log.eventCalendars, ['calendar@example.test']);
 });
 
 test('お打ち合わせ：source に決まった値以外が来たら、無料相談として扱う', () => {
   assert.equal(validateBooking({ source: 'meeting' }).value.source, 'meeting');
   assert.equal(validateBooking({ source: 'partner' }).value.source, 'consult');
   assert.equal(validateBooking({ source: ['meeting'] }).value.source, 'consult');
+});
+
+// ---- お打ち合わせのカレンダー：無料相談とは別（MEETING_CALENDAR_ID に入れ、MEETING_GUEST_EMAILS の人も招待する） ----
+
+test('お打ち合わせ：空きは予定を入れるカレンダーと一緒に招待する人の両方で見て、予定は MEETING_CALENDAR_ID に入れ、その人も招待する。無料相談のカレンダーは使わない', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  const log = fakeServices(t, { intake: 201 });
+  const slot = farMeetingSlot();
+  assert.equal((await bookingCall(meetingLead(slot), { referer: `${SITE}/meeting/` })).status, 200);
+  assert.deepEqual(log.eventCalendars, ['meeting-host@example.test']);
+  assert.deepEqual(log.events[0].attendees, [
+    { email: 'taro@example.test', displayName: '架空 太郎' },
+    { email: 'meeting-guest@example.test' },
+  ]);
+  // 60日分の空きは、30日ずつに分けて問い合わせる。どの問い合わせも2人分
+  assert.ok(log.freeBusy.length >= 3);
+  for (const asked of log.freeBusy) {
+    assert.deepEqual(asked.items, [{ id: 'meeting-host@example.test' }, { id: 'meeting-guest@example.test' }]);
+    assert.ok(Date.parse(asked.timeMax) - Date.parse(asked.timeMin) <= 30 * 24 * 60 * 60 * 1000);
+  }
+  // 無料相談は今までどおり：BOOKING_CALENDAR_ID だけを見て、そこに入れ、予約した人だけを招待する
+  log.freeBusy.length = 0;
+  assert.equal((await bookingCall(lead(farSlot()))).status, 200);
+  assert.deepEqual(log.eventCalendars, ['meeting-host@example.test', 'calendar@example.test']);
+  assert.deepEqual(log.events[1].attendees, [{ email: 'taro@example.test', displayName: '架空 太郎' }]);
+  assert.equal(log.freeBusy.length, 1);
+  assert.deepEqual(log.freeBusy[0].items, [{ id: 'calendar@example.test' }]);
+});
+
+test('お打ち合わせ：一緒に招待する人の空きが読めなければ、枠を出さず（503）、予約もしない', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  t.mock.method(console, 'error', () => {});
+  const log = fakeServices(t, { intake: 201, busyErrors: { 'meeting-guest@example.test': 'notFound' } });
+  assert.equal((await slotsCall('?kind=meeting')).status, 503);
+  assert.equal((await bookingCall(meetingLead(farMeetingSlot()))).status, 503);
+  assert.equal(log.events.length, 0);
+  assert.equal(log.intake.length + log.slack.length, 0);
+});
+
+test('お打ち合わせ：MEETING_CALENDAR_ID が無ければ、本番では予約できない（503）。無料相談のカレンダーには入れない。無料相談は変わらない', async (t) => {
+  setEnv(t, { ...GOOGLE, MEETING_CALENDAR_ID: undefined, SLACK_WEBHOOK_URL: SLACK });
+  const log = fakeServices(t, { intake: 201 });
+  assert.equal((await slotsCall('?kind=meeting')).status, 503);
+  assert.equal((await bookingCall(meetingLead(farMeetingSlot()))).status, 503);
+  assert.equal(log.freeBusy.length, 0);
+  assert.equal(log.events.length, 0);
+  assert.equal((await slotsCall('')).status, 200);
+  // デプロイプレビューでは、仮の空き枠になる（本物のカレンダーには入らない）
+  assert.equal((await (await slotsCall('?kind=meeting', { deploy: 'deploy-preview' })).json()).mock, true);
+});
+
+test('お打ち合わせ：一緒に招待する人はカンマ区切り。形の合わないもの・予定を入れるカレンダーと同じ人は使わない', () => {
+  const e = readEnv({ ...GOOGLE, MEETING_GUEST_EMAILS: ' a@example.test, 名前だけ ,meeting-host@example.test,b@example.test ' }, 'meeting');
+  assert.equal(e.calendarId, 'meeting-host@example.test');
+  assert.deepEqual(e.guests, ['a@example.test', 'b@example.test']);
+  assert.deepEqual(e.calendarIds, ['meeting-host@example.test', 'a@example.test', 'b@example.test']);
+  const consult = readEnv(GOOGLE);
+  assert.deepEqual(consult.calendarIds, ['calendar@example.test']);
+  assert.deepEqual(consult.guests, []);
 });

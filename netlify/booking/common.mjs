@@ -8,10 +8,11 @@ import { jstDate, queryRange } from './slots.mjs';
 //  mock        … 認証情報がなく、本番以外(デプロイプレビュー等)で動いている → 仮の空き枠で動かす
 //  unavailable … 認証情報がない本番 → 予約APIは使えない(画面は外部の予約ページを案内する)
 // 本番か否かが判定できない場合は、本番として扱う(仮データが本番で動かないように)
+// calendar：予約の種類ごとのカレンダーの区別（config.mjs の KIND_SETTINGS の calendar。google.mjs の readEnv）
 const NON_PRODUCTION = ['deploy-preview', 'branch-deploy', 'dev'];
 
-export function decideMode(context, env = process.env) {
-  const e = readEnv(env);
+export function decideMode(context, env = process.env, calendar = '') {
+  const e = readEnv(env, calendar);
   if (hasCredentials(e)) return { mode: 'live', env: e };
   const deploy = context && context.deploy && context.deploy.context;
   if (NON_PRODUCTION.includes(deploy)) return { mode: 'mock' };
