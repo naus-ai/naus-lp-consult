@@ -257,6 +257,24 @@ test('note：/crm/?utm_source=note…#booking で来た記録を、/crm/ の予�
   assert.equal(loadBooking('/crm/', v.storage).read().utm_content, 'article01');
 });
 
+test('お打ち合わせ：/meeting/?c=記号 で来たら、/meeting/ の予約画面が記号を doc_code で送る。ほかのまとまりの記録は混ざらない', () => {
+  const storage = fakeStorage({
+    naus_source_consult: JSON.stringify({ t: Date.now(), d: { utm_source: 'lp', doc_code: 'C0001' } }),
+    naus_source_crm: JSON.stringify({ t: Date.now(), d: { utm_source: 'note', doc_code: 'C0012' } }),
+  });
+  const v = visit('/meeting/?c=C0123', { storage, referrer: 'https://mail.google.com/' });
+  const sent = loadBooking('/meeting/', v.storage).read();
+  assert.equal(sent.doc_code, 'C0123');
+  assert.equal(sent.landing_page, '/meeting/');
+  assert.equal(sent.utm_source, '');
+  // 記号の無い訪問で戻ってきても、記号は残る
+  visit('/meeting/', { storage: v.storage, referrer: '' });
+  assert.equal(loadBooking('/meeting/', v.storage).read().doc_code, 'C0123');
+  // ほかのまとまりの記録は変わらない
+  assert.equal(record(v.storage, 'naus_source_crm').d.doc_code, 'C0012');
+  assert.equal(record(v.storage, 'naus_source_consult').d.doc_code, 'C0001');
+});
+
 // ---- 資料ページ(/crm-doc/)の「PDF で保存」：Netlify のフォーム crm-doc-pdf にも送る ----
 test('crm-doc-pdf：隠しフォームは Netlify 用の指定と、必要な項目をすべて持つ', () => {
   const m = /<form name="crm-doc-pdf"[^>]*>([\s\S]*?)<\/form>/.exec(CRM_DOC_HTML);
