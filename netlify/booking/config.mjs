@@ -1,4 +1,4 @@
-// 無料相談の予約の設定値(ここだけを書き換えれば、空き枠の出し方が変わる)
+// 予約の設定値(ここだけを書き換えれば、空き枠の出し方が変わる)。BOOKING は無料相談の値で、ほかの種類は KIND_SETTINGS で一部だけ変える
 // 時刻はすべて日本時間(Asia/Tokyo)で考える
 export const BOOKING = {
   timeZone: 'Asia/Tokyo',
@@ -15,16 +15,34 @@ export const BOOKING = {
   holidayCalendarId: 'ja.japanese#holiday@group.v.calendar.google.com',
 };
 
+// 予約の種類ごとに、上の BOOKING から変える値。ここに無い種類・無い値は BOOKING のまま
+//  meeting … お打ち合わせ（/meeting/ のページ）。45分・始まりは30分ごと・最後の枠は 17:00〜17:45。見るカレンダーは無料相談と同じ
+export const KIND_SETTINGS = {
+  meeting: { slotMinutes: 45, stepMinutes: 30, dayEnd: '18:00' },
+};
+
+// 種類（予約の API が決める source）ごとの設定値
+export function bookingConfig(kind) {
+  return Object.hasOwn(KIND_SETTINGS, kind) ? { ...BOOKING, ...KIND_SETTINGS[kind] } : BOOKING;
+}
+
 // LPごとの予定タイトル。{company}{name} に入力値が入る
 export const TITLES = {
   consult: '【ゼロからAI Academy無料相談】{company} {name}様',
   shigyo: '【ゼロからAI Academy無料相談】{company} {name}様',
+  meeting: '【naus】お打ち合わせ {company} {name}様',
 };
 
 // 予定の説明欄で、会社名の項目名
 export const COMPANY_LABELS = {
   consult: '会社名',
   shigyo: '事務所名',
+  meeting: '組織名',
+};
+
+// 予定の説明欄で、自由に書く欄の項目名（ここに無い種類は「相談内容」）
+export const MESSAGE_LABELS = {
+  meeting: 'お打ち合わせで話したいこと',
 };
 
 // 予約したページの区別。予定の説明欄の末尾に付ける目印(ここにある値だけを受け付ける。無ければ付けない)

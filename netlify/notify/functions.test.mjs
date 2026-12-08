@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import submissionCreated from '../functions/submission-created.mjs';
 import bookingCreate from '../functions/booking-create.mjs';
+import bookingSlots from '../functions/booking-slots.mjs';
 import { mockBusy, validateBooking } from '../booking/common.mjs';
+import { bookingConfig } from '../booking/config.mjs';
 import { computeSlots, toIso } from '../booking/slots.mjs';
 import { buildNewLeadMessage, formatJst } from './new-lead-message.mjs';
 
@@ -579,4 +581,131 @@ test('予約：仮の予約（デプロイプレビューで、Google の鍵が�
   assert.equal(res.status, 200);
   assert.equal((await res.json()).mock, true);
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+// ---- パートナーとのお打ち合わせ（/meeting/。45分・平日10:00〜18:00）----
+
+const MEETING_CFG = bookingConfig('meeting');
+const meetingLead = (slot, extra = {}) => lead(slot, {
+  source: 'meeting', company: '架空市 産業振興課', message: '連携の進め方を話したいです。', ...extra,
+});
+// お打ち合わせの枠のうち、いちばん先のもの
+function farMeetingSlot(busy = []) {
+  const slots = computeSlots({ now: Date.now(), busy, cfg: MEETING_CFG });
+  return slots[slots.length - 1];
+}
+
+function slotsCall(query = '', { deploy = 'production' } = {}) {
+  callCount += 1;
+  return bookingSlots(new Request(`${SITE}/api/booking/slots${query}`), { ip: `198.51.100.${callCount}`, deploy: { context: deploy } });
+}
+
+test('お打ち合わせ：枠は45分・始まりは30分ごと・最後は 17:00〜17:45。無料相談の枠は変わらない', () => {
+  const now = Date.parse('2026-12-14T00:00:00+09:00'); // 月曜の0時
+  const day = computeSlots({ now, cfg: MEETING_CFG }).filter((s) => toIso(s.start).startsWith('2026-12-15'));
+  assert.equal(day.length, 15);
+  assert.equal(toIso(day[0].start), '2026-12-15T10:00:00+09:00');
+  assert.equal(toIso(day[0].end), '2026-12-15T10:45:00+09:00');
+  assert.equal(toIso(day[1].start), '2026-12-15T10:30:00+09:00');
+  assert.equal(toIso(day.at(-1).start), '2026-12-15T17:00:00+09:00');
+  assert.equal(toIso(day.at(-1).end), '2026-12-15T17:45:00+09:00');
+  const consult = computeSlots({ now }).filter((s) => toIso(s.start).startsWith('2026-12-15'));
+  assert.equal(consult.length, 18);
+  assert.equal(toIso(consult.at(-1).end), '2026-12-15T19:00:00+09:00');
+  // 前後15分あけるのは同じ：12:00〜13:00 が埋まっていたら、11:00〜11:45 は取れて 11:30〜12:15 と 12:30・13:00 始まりは取れない
+  const lunch = [{ start: Date.parse('2026-12-15T12:00:00+09:00'), end: Date.parse('2026-12-15T13:00:00+09:00') }];
+  const starts = computeSlots({ now, busy: lunch, cfg: MEETING_CFG })
+    .filter((s) => toIso(s.start).startsWith('2026-12-15')).map((s) => toIso(s.start).slice(11, 16));
+  assert.ok(starts.includes('11:00'));
+  for (const t of ['11:30', '12:00', '12:30', '13:00']) assert.ok(!starts.includes(t), t);
+  assert.ok(starts.includes('13:30'));
+});
+
+test('お打ち合わせ：空き枠の API は ?kind=meeting のときだけ45分の枠を返す。知らない kind は無料相談の枠', async (t) => {
+  setEnv(t, { ...NO_GOOGLE });
+  const meeting = await (await slotsCall('?kind=meeting', { deploy: 'deploy-preview' })).json();
+  assert.equal(meeting.mock, true);
+  assert.ok(meeting.slots.length > 0);
+  for (const s of meeting.slots) assert.equal(Date.parse(s.end) - Date.parse(s.start), 45 * 60 * 1000);
+  assert.ok(meeting.slots.every((s) => s.end.slice(11, 16) <= '17:45'));
+  for (const query of ['', '?kind=consult', '?kind=%3Cscript%3E']) {
+    const body = await (await slotsCall(query, { deploy: 'deploy-preview' })).json();
+    for (const s of body.slots) assert.equal(Date.parse(s.end) - Date.parse(s.start), 30 * 60 * 1000, query);
+  }
+});
+
+test('お打ち合わせ：予定の題は「【naus】お打ち合わせ」、欄は「組織名」「お打ち合わせで話したいこと」。受付窓口には今と同じ形で送る（source は meeting）', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  const log = fakeServices(t, { intake: 201 });
+  const slot = farMeetingSlot();
+  const res = await bookingCall(meetingLead(slot, { doc_code: 'C0021' }), { referer: `${SITE}/meeting/?c=C0021` });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, start: toIso(slot.start), end: toIso(slot.end), meetUrl: 'https://meet.google.com/test' });
+  assert.equal(log.events.length, 1);
+  assert.equal(log.events[0].summary, '【naus】お打ち合わせ 架空市 産業振興課 架空 太郎様');
+  assert.equal(
+    log.events[0].description,
+    ['氏名: 架空 太郎', '組織名: 架空市 産業振興課', 'メールアドレス: taro@example.test', '電話番号: 03-0000-0000', '', 'お打ち合わせで話したいこと:', '連携の進め方を話したいです。'].join('\n'),
+  );
+  assert.equal(log.events[0].end.dateTime, toIso(slot.start + 45 * 60 * 1000));
+  assert.equal(log.slack.length, 0);
+  assert.equal(log.intake.length, 1);
+  const { body } = log.intake[0];
+  assert.equal(body.kind, 'booking');
+  assert.equal(body.page, `${SITE}/meeting/?c=C0021`);
+  assert.deepEqual(body.fields, {
+    source: 'meeting', start: toIso(slot.start), end: toIso(slot.end), route: '',
+    name: '架空 太郎', company: '架空市 産業振興課', email: 'taro@example.test', phone: '03-0000-0000', message: '連携の進め方を話したいです。',
+    utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', utm_term: '',
+    landing_page: '', referrer_host: '', doc_code: 'C0021',
+  });
+});
+
+test('お打ち合わせ：受付窓口に届かなければ、Slack の見出しは「新しいお打ち合わせの予約」、経由は「お打ち合わせの予約ページ」', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  t.mock.method(console, 'error', () => {});
+  const log = fakeServices(t, { intake: 500 });
+  const slot = farMeetingSlot();
+  assert.equal((await bookingCall(meetingLead(slot), { referer: `${SITE}/meeting/` })).status, 200);
+  assert.equal(log.slack.length, 1);
+  const lines = log.slack[0].text.split('\n');
+  assert.deepEqual(lines.slice(0, 7), [
+    '*新しいお打ち合わせの予約*',
+    '経由：お打ち合わせの予約ページ',
+    '取引先：架空市 産業振興課',
+    '取引先責任者：架空 太郎さん',
+    'メール：taro@example.test',
+    '電話：03-0000-0000',
+    `予約の日時：${formatJst(slot.start)}〜${formatJst(slot.end).split(' ')[1]}`,
+  ]);
+  assert.ok(lines.includes(`ページ：${SITE}/meeting/`));
+});
+
+test('お打ち合わせ：予約したページが分からなくても、Slack の経由は「お打ち合わせの予約ページ」', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  t.mock.method(console, 'error', () => {});
+  const log = fakeServices(t, { intake: 500 });
+  assert.equal((await bookingCall(meetingLead(farMeetingSlot()))).status, 200);
+  assert.match(log.slack[0].text, /^\*新しいお打ち合わせの予約\*\n経由：お打ち合わせの予約ページ\n/);
+  assert.ok(!log.slack[0].text.includes('ページ：'));
+});
+
+test('お打ち合わせ：無料相談の枠（30分・18:30 始まりなど）では予約できない（409）。無料相談に meeting の枠は使えない', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  const log = fakeServices(t, { intake: 201 });
+  const consultLast = farSlot(); // 18:30〜19:00
+  assert.equal((await bookingCall(meetingLead(consultLast))).status, 409);
+  // 45分の枠の始まりが無料相談の枠と同じ時刻なら、無料相談としては30分で入る（種類は source で決まる）
+  const meetingSlot = farMeetingSlot();
+  const res = await bookingCall(lead(meetingSlot));
+  assert.equal(res.status, 200);
+  assert.equal(Date.parse((await res.json()).end) - meetingSlot.start, 30 * 60 * 1000);
+  assert.equal(log.events.length, 1);
+  assert.equal(log.events[0].summary, '【ゼロからAI Academy無料相談】架空株式会社 架空 太郎様');
+});
+
+test('お打ち合わせ：source に決まった値以外が来たら、無料相談として扱う', () => {
+  assert.equal(validateBooking({ source: 'meeting' }).value.source, 'meeting');
+  assert.equal(validateBooking({ source: 'partner' }).value.source, 'consult');
+  assert.equal(validateBooking({ source: ['meeting'] }).value.source, 'consult');
 });

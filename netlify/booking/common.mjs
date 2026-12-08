@@ -70,7 +70,8 @@ export function validateBooking(body) {
   const out = {};
   const b = body && typeof body === 'object' ? body : {};
 
-  out.source = b.source === 'shigyo' ? 'shigyo' : 'consult';
+  // 予約の種類（どのページの予約か）。決まった値だけを受け付け、それ以外は無料相談（通常 LP）にする
+  out.source = b.source === 'shigyo' || b.source === 'meeting' ? b.source : 'consult';
 
   const fields = [
     ['name', 50],
@@ -112,8 +113,8 @@ export function validateBooking(body) {
 // 実在の予定ではなく、画面の流れを確かめるための決まった並びの「埋まり」を作る
 const mockBooked = [];
 
-export function mockBusy(now) {
-  const { start, end } = queryRange(now);
+export function mockBusy(now, cfg = BOOKING) {
+  const { start, end } = queryRange(now, cfg);
   const busy = [];
   const H = 60 * 60 * 1000;
   for (let day = start, i = 0; day < end; day += 24 * H, i++) {
@@ -134,18 +135,19 @@ export function mockBook(startMs, endMs) {
 export { BOOKING };
 
 // ---- 予約できる枠の取得(本物/仮データ共通) ----
+// cfg：予約の種類ごとの設定値（config.mjs の bookingConfig）。無ければ無料相談の値
 import { computeSlots } from './slots.mjs';
 import { getBusy, getHolidays } from './google.mjs';
 
-export async function availableSlots(m, now) {
-  const { start, end } = queryRange(now);
+export async function availableSlots(m, now, cfg = BOOKING) {
+  const { start, end } = queryRange(now, cfg);
   let busy;
   let holidays;
   if (m.mode === 'mock') {
-    busy = mockBusy(now);
+    busy = mockBusy(now, cfg);
     holidays = new Set();
   } else {
     [busy, holidays] = await Promise.all([getBusy(m.env, start, end), getHolidays(m.env, start, end)]);
   }
-  return computeSlots({ now, busy, holidays });
+  return computeSlots({ now, busy, holidays, cfg });
 }

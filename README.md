@@ -11,6 +11,12 @@
 - `_redirects`（リポジトリ直下。Netlify の転送の決まり）：`/note` を、noteから来たと分かる目印つきの `/crm/?utm_source=note&utm_campaign=note_crm&utm_content=profile` へ 302 で転送する。noteのプロフィールに貼る短いURL `https://ai.naus.co.jp/note` 用
 - 行き先の utm_campaign は CRM のキャンペーン「note(CRMの発信)」と同じ `note_crm`（小文字）。テスト：`netlify/notify/redirects.test.mjs`
 
+## お打ち合わせの予約ページ（/meeting/）
+- `meeting/index.html`：お打ち合わせ（45分・オンライン）の予約ページ。検索には出さない（noindex）。予約画面は無料相談と同じ `assets/booking/` を、ページの中にそのまま表示する
+- 枠：45分・始まりは30分ごと・平日 10:00〜18:00（最後は 17:00〜17:45）。見るカレンダー・前後15分あけ・12時間前締め切り・14日先までは無料相談と同じ。値は `netlify/booking/config.mjs` の `KIND_SETTINGS.meeting`
+- 予定の題は「【naus】お打ち合わせ {組織名} {氏名}様」。CRM の受付窓口へは、無料相談の予約と同じ形（kind: booking）で、source を meeting にして送る。届かなかったときの Slack の見出しは「新しいお打ち合わせの予約」
+- 予約画面が使えないときは、メール（info@naus.co.jp）を案内する（Google の予約ページには案内しない）
+
 ## フォームの送信を Slack に知らせる
 - `netlify/functions/submission-created.mjs`：資料請求・問い合わせのフォーム（通常 LP・士業 LP）が送信されたら、Slack の `#new-leads` に、フォームの項目すべて（取引先・取引先責任者・メール・電話・内容と、そのほかの項目）・受け付けた日時・送信したページを知らせる。IP アドレスとブラウザの種類は載せない
 - Netlify が送信を確かめたあと、Netlify 自身の署名付きの合図でだけ動く（外からは呼べない）。Slack に送れなくても、フォームの送信は受け付け済み

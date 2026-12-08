@@ -160,6 +160,7 @@ const LPS = { consult: '通常 LP', shigyo: '士業 LP' };
 // 何経由か：予約したページのパス → 呼び名。予約の画面の計測（assets/booking/booking.js の page_type）と同じ分け方・同じ順番。
 // どれにも当たらないページ（LP）は、LP の呼び名にする
 const ROUTES = [
+  [/^\/meeting(\/|$)/, 'お打ち合わせの予約ページ'],
   [/\/crm-doc/, 'CRM 運用見直しの資料ページ'],
   [/\/shigyo\/material/, 'フォーム営業用の資料ページ'],
   [/contact-thanks/, '問い合わせのあと'],
@@ -216,11 +217,15 @@ function route(booking, lp) {
     if (hit) return hit[1];
   }
   if (lp) return lp;
+  if (booking.source === 'meeting') return 'お打ち合わせの予約ページ';
   const raw = line(booking, 'source');
   return raw === EMPTY ? UNKNOWN : raw;
 }
 
-// 無料相談の予約から、Slack に送る文を作る。
+// 予約の種類（source）ごとの見出し。ここに無い種類は無料相談
+const BOOKING_TITLES = { meeting: '新しいお打ち合わせの予約' };
+
+// 無料相談・お打ち合わせの予約から、Slack に送る文を作る。
 // booking：予約の API で確かめた値（source・name・company・email・phone・message と、流入元の7項目）と、予約の枠の始まりと終わり
 //   （start・end。ミリ秒か ISO の文字列）、予約したページ（referrer。要求の Referer）
 // receivedAt：受け付けた日時（ミリ秒か ISO の文字列）
@@ -230,7 +235,7 @@ export function buildBookingMessage(booking, receivedAt, { fallback = false } = 
   const name = line(data, 'name');
   const lines = [
     ...(fallback ? [FALLBACK_NOTE] : []),
-    `*新しい無料相談の予約${lp ? `（${lp}）` : ''}*`,
+    Object.hasOwn(BOOKING_TITLES, data.source) ? `*${BOOKING_TITLES[data.source]}*` : `*新しい無料相談の予約${lp ? `（${lp}）` : ''}*`,
     `経由：${route(data, lp)}`,
     `取引先：${line(data, 'company')}`,
     `取引先責任者：${name === EMPTY ? EMPTY : `${name}さん`}`,

@@ -2,11 +2,12 @@
 // 登録の直前に「枠がまだ空いているか」「締め切りを過ぎていないか」をサーバー側で確認し直してから、
 // Googleカレンダーに予定を作る(Google Meetを自動発行し、申込者に招待メールを送る)
 // 予約が確定したら、Slack の #new-leads にも知らせる(社内向け。カレンダーの予定には入れない)
+// 予約の種類(source)：consult・shigyo ＝ 無料相談(30分)、meeting ＝ お打ち合わせ(45分。/meeting/ のページ)
 import { randomUUID } from 'node:crypto';
 import {
   decideMode, json, sameOrigin, rateLimited, validateBooking, availableSlots, mockBook, BOOKING,
 } from '../booking/common.mjs';
-import { TITLES, COMPANY_LABELS, ROUTE_MEMOS } from '../booking/config.mjs';
+import { TITLES, COMPANY_LABELS, MESSAGE_LABELS, ROUTE_MEMOS, bookingConfig } from '../booking/config.mjs';
 import { toIso } from '../booking/slots.mjs';
 import { insertEvent, listEvents, deleteEvent, getEvent, meetUrl } from '../booking/google.mjs';
 import { buildBookingMessage } from '../notify/new-lead-message.mjs';
@@ -54,7 +55,7 @@ function buildEvent(v, start, end, memo) {
     `メールアドレス: ${v.email}`,
     `電話番号: ${v.phone}`,
     '',
-    '相談内容:',
+    `${MESSAGE_LABELS[v.source] || '相談内容'}:`,
     v.message || '(記入なし)',
   ];
   if (memo) lines.push('', memo);
@@ -97,10 +98,13 @@ export default async (req, context) => {
   const m = decideMode(context);
   if (m.mode === 'unavailable') return json(503, { error: 'unavailable' });
 
+  // 枠の長さ・受付時間は、予約の種類（source）ごとの設定で確かめる（お打ち合わせは45分）
+  const cfg = bookingConfig(v.source);
+
   try {
     // 枠がまだ空いているか・締め切り前か・受付時間内か を、最新の状態で確認し直す
     const now = Date.now();
-    const slots = await availableSlots(m, now);
+    const slots = await availableSlots(m, now, cfg);
     const slot = slots.find((s) => s.start === v.start);
     if (!slot) return json(409, { error: 'slot_unavailable' });
 
@@ -113,7 +117,7 @@ export default async (req, context) => {
 
     // ほぼ同時に同じ枠へ別の予約が入った場合に備え、登録後にもう一度重なりを確認する。
     // 自分より先に作られた予定と重なっていたら、自分の予定を取り消してエラーを返す
-    const buffer = BOOKING.bufferMinutes * MIN;
+    const buffer = cfg.bufferMinutes * MIN;
     // この確かめで Google がエラーを返したら、予約を活かして先に進む（予定と招待メールはもうできている。
     // ここで止めると、お客様には失敗と出るのに、だれにも知らせが届かない。まれな二重の予約より、見落としを避ける）
     let around = [];

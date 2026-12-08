@@ -82,6 +82,7 @@ const KEY_TABLE = [
   ['/crm/', 'naus_source_crm'],
   ['/crm/seminar/', 'naus_source_crm'],
   ['/crm-doc/', 'naus_source_crm'],
+  ['/meeting/', 'naus_source_meeting'],
   ['/', 'naus_source_consult'],
   ['/document/', 'naus_source_consult'],
   ['/thanks.html', 'naus_source_consult'],
