@@ -40,7 +40,7 @@ test('どの行も「元のパス 行き先 状態コード」の3つで、元�
 
 test('転送は、いまあるページのパスを横取りしない', () => {
   for (const [from] of rules(TEXT)) {
-    assert.ok(!['/', '/crm', '/crm/', '/crm-doc', '/crm-doc/', '/shigyo', '/shigyo/'].includes(from), `${from} は使っているページ`);
+    assert.ok(!['/', '/crm', '/crm/', '/crm-doc', '/crm-doc/', '/partner-doc', '/partner-doc/', '/shigyo', '/shigyo/'].includes(from), `${from} は使っているページ`);
     assert.ok(!from.includes('*'), 'まとめて転送する行（*）は置かない');
   }
 });
