@@ -469,10 +469,11 @@
     var merr=el('p','bk-err');merr.id=IDP+'f-message-err';merr.hidden=true;
     mw.appendChild(mlab);mw.appendChild(ta);mw.appendChild(merr);
     box.appendChild(mw);
-    // スパム対策の隠し欄(人には見えない)
+    // スパム対策の隠し欄(人には見えない)。ブラウザの自動入力が値を入れないように、name を付けず display:none にする(2026-12-10)
     var hp=el('div','bk-hp');
-    hp.setAttribute('aria-hidden','true');
-    var hpi=el('input');hpi.type='text';hpi.name='website';hpi.tabIndex=-1;hpi.autocomplete='off';
+    hp.setAttribute('aria-hidden','true');hp.style.display='none';
+    var hpi=el('input');hpi.type='text';hpi.tabIndex=-1;hpi.autocomplete='off';
+    hpi.setAttribute('data-1p-ignore','');hpi.setAttribute('data-lpignore','true');hpi.setAttribute('data-form-type','other');
     hp.appendChild(hpi);
     box.appendChild(hp);
     body.appendChild(box);

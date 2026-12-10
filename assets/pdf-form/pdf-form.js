@@ -162,10 +162,12 @@
       box.appendChild(wrap);
       inputs[f.key]=inp;
     });
-    // スパム対策の隠し欄(人には見えない)。ブラウザの自動入力が電話番号などを入れないように、name・id・ラベルを付けない
+    // スパム対策の隠し欄(人には見えない)。ブラウザの自動入力が電話番号などを入れないように、name・id・ラベルを付けない。
+    // 画面の外に置くだけだと Chrome などの自動入力が値を入れるので(2026-12-10)、display:none にして入力できない欄にする
     var hp=el('div','bk-hp');
-    hp.setAttribute('aria-hidden','true');
+    hp.setAttribute('aria-hidden','true');hp.style.display='none';
     var hpi=el('input');hpi.type='text';hpi.tabIndex=-1;hpi.autocomplete='off';
+    hpi.setAttribute('data-1p-ignore','');hpi.setAttribute('data-lpignore','true');hpi.setAttribute('data-form-type','other');
     hp.appendChild(hpi);
     box.appendChild(hp);
     form.appendChild(box);

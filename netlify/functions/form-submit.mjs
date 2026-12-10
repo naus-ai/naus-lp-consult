@@ -4,6 +4,8 @@
 // 流れ：①お客様の画面を先に「ありがとうございました」のページへ移す（303）→ ②そのあと、CRM の受付窓口に送る
 // （届かなければ予備の Slack）と、Netlify のフォームにも同じ内容を送る（Netlify の画面に記録を残すだけ。迷惑判定されても構わない）。
 // 迷惑対策の隠し欄（bot-field）に値があるものは機械なので、受付窓口にも Slack にも送らない（記録にだけ残す）。
+// ただし資料ページの PDF の入力（crm-doc-pdf・partner-doc-pdf）は、ブラウザの自動入力が隠し欄に値を入れた本物の送信があったので（2026-12-10）、
+// 隠し欄に値があってもふつうに送る（その旨を記録に残す）。
 // 移し先は、フォームごとに決まった表だけ（要求から取らない＝外部への転送に使えない）。
 // 鍵は受付窓口の INTAKE_URL・INTAKE_KEY と Slack の SLACK_WEBHOOK_URL（Netlify の環境変数）だけで、新しい鍵はない。
 // 記録に残すのは、出来事の名前と状態の番号だけ（入力された値・メール・鍵は残さない）
@@ -35,6 +37,8 @@ export const THANKS = {
   'partner-doc-pdf': null,
   'seminar-video': '/seminar-video-thanks.html',
 };
+// 隠し欄に値があっても、受付窓口・Slack に送るフォーム（入力画面を JS で作る資料ページの PDF の入力）
+export const HP_TOLERANT = new Set(['crm-doc-pdf', 'partner-doc-pdf']);
 // Netlify のフォームに記録するだけで、受付窓口・Slack には送らないフォーム
 export const RECORD_ONLY = new Set([]);
 // 受付窓口に送らない項目（ここで足す印・迷惑対策の欄・Netlify が足す項目）
@@ -154,7 +158,9 @@ export default async (req, context) => {
     return failPage(400);
   }
 
-  const robot = typeof fields['bot-field'] === 'string' && fields['bot-field'].trim() !== '';
+  const hpFilled = typeof fields['bot-field'] === 'string' && fields['bot-field'].trim() !== '';
+  const robot = hpFilled && !HP_TOLERANT.has(formName);
+  if (hpFilled && !robot) console.error('form-submit: 隠し欄に値がありますが、資料ページの PDF の入力なので送ります');
   const origin = new URL(req.url).origin;
   const work = async () => {
     if (robot) {
