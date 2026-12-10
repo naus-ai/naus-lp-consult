@@ -14,6 +14,8 @@ export const FORMS = {
   'crm-contact': { title: '新しい問い合わせ（CRM構築 LP）', company: 'office', phone: 'tel' },
   // 資料ページ(/crm-doc/)の「PDF で保存」。電話の欄はない
   'crm-doc-pdf': { title: '新しい資料請求（CRM 見直しの資料ページ）', company: 'company', phone: 'phone' },
+  // パートナー向けの資料ページ(/partner-doc/)の「PDF で保存」。company は組織名。電話の欄はない
+  'partner-doc-pdf': { title: '新しい資料請求（協業の資料ページ・パートナー）', company: 'company', phone: 'phone' },
   // セミナー録画のフォーム（通常 LP・CRM 構築 LP の両方に同じフォームがある）
   'seminar-video': { title: '新しい動画視聴の登録（セミナー録画）', company: 'company', phone: 'phone' },
 };

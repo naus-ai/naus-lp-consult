@@ -54,6 +54,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   footer { border-top: 1px solid #e6ebf0; padding: 20px 0 32px; font-size: 13px; color: var(--slate); }
   footer a { color: var(--slate); }
 </style>
+<link rel="stylesheet" href="/assets/booking/booking.css">
+<link rel="stylesheet" href="/assets/pdf-form/pdf-form.css">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -73,7 +75,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h1>協業のご相談</h1>
     <p>地域の事業者の顧客管理とAI活用を、貴機関と一緒に支えたいと考えています。下の資料（約5分）をご覧ください。</p>
     <a class="cta" id="cta-top" href="/meeting/" target="_blank" rel="noopener">打ち合わせを予約する（45分・オンライン）</a>
-    <a class="sub-link" id="pdf-download" href="naus-partner.pdf" download="協業のご相談_naus.pdf">資料をPDFで保存する</a>
+    <a class="sub-link" id="pdf-download" href="naus-partner.pdf" download="協業のご相談_naus.pdf" data-pdf-form="partner">資料をPDFで保存する</a>
   </section>
 
   <!-- 資料の各ページ（slides フォルダの画像を順番に表示）。data-viewer は読み進みの計測に使う（assets/viewer/viewer.js） -->
@@ -129,6 +131,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     株式会社naus ｜ お問い合わせ：info@naus.co.jp ｜ <a href="https://www.naus.co.jp/2" target="_blank" rel="noopener">プライバシーポリシー</a>
   </div>
 </footer>
+<!-- 「資料をPDFで保存する」の入力を Netlify のフォームにも送るための定義（画面には出さない。送るのは assets/pdf-form/pdf-form.js。流入元・記号は送らない） -->
+<form name="partner-doc-pdf" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="partner-doc-pdf">
+  <input type="hidden" name="company" value="">
+  <input type="hidden" name="name" value="">
+  <input type="hidden" name="email" value="">
+  <input type="hidden" name="via" value="">
+  <input type="hidden" name="bot-field" value="">
+</form>
 <script src="/assets/viewer/viewer.js"></script>
+<!-- 「資料をPDFで保存する」を押したときの入力画面（組織名・お名前・メールアドレス）。入力はApps Script経由で管理シートに記録し、パートナー向けの自動メールを送る -->
+<script src="/assets/pdf-form/pdf-form.js" defer></script>
 </body>
 </html>

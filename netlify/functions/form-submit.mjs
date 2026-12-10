@@ -32,6 +32,7 @@ export const THANKS = {
   'crm-download': '/crm/thanks/',
   'crm-contact': '/crm/contact-thanks/',
   'crm-doc-pdf': null,
+  'partner-doc-pdf': null,
   'seminar-video': '/seminar-video-thanks.html',
 };
 // Netlify のフォームに記録するだけで、受付窓口・Slack には送らないフォーム

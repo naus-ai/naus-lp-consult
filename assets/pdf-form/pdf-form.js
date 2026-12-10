@@ -1,8 +1,9 @@
 /*
- * 資料ページ(/crm-doc/)の「資料をPDFで保存する」
+ * 資料ページ(/crm-doc/・/partner-doc/)の「資料をPDFで保存する」
  * - リンクを押すと、会社名・氏名・メールアドレスの入力画面を開く。送信すると PDF の保存が始まり、
  *   入力した人には PDF と資料ページのリンクを書いた自動メールが届く
  * - 入力は Google Apps Script のウェブアプリに送る(管理シートの「資料ダウンロード」タブに記録し、自動メールを送る)。あわせて Netlify のフォーム(crm-doc-pdf)にも送る(CRM への登録と Slack の知らせのもと)
+ * - パートナー向けの資料ページ(/partner-doc/)は、リンクに data-pdf-form="partner" を付けて使う。欄の名前・送り先のフォーム名・送信後のボタンが変わる(下の PROFILES)
  * - このファイルが読み込めないときは、リンクのとおり PDF がそのまま保存される
  * - 入力値は、予約画面と同じく、このタブ内の保存領域(sessionStorage の naus_lead)から読み書きする。URLや計測(dataLayer)には載せない
  * - 見た目は予約画面(/assets/booking/booking.css)の部品を使う
@@ -15,16 +16,28 @@
   var BOOKING=/^https:\/\/calendar\.app\.google\//;
   // 受け取る側(Apps Script)と同じ条件
   var EMAIL_RE=/^[^\s@<>()"',;:\\]+@[^\s@<>()"',;:\\]+\.[^\s@<>()"',;:\\]{2,}$/;
-  var FIELDS=[
-    {key:'company',label:'会社名',type:'text',ac:'organization',max:100},
-    {key:'name',label:'氏名',type:'text',ac:'name',max:50},
-    {key:'email',label:'メールアドレス',type:'email',ac:'email',max:254}
-  ];
+  // ページごとの違い。リンクの data-pdf-form の値で選ぶ(無ければ crm = /crm-doc/ のこれまでの動き)
+  // - formName: /api/form に送るフォーム名。sourceFields: 流入元の8項目と記号(doc_code)も送るか
+  // - sendCode: Apps Script に URL の ?c= (会社ごとの記号)を送るか。パートナーのリンクには記号を付けない(2026-12-09 に決定)
+  // - meeting: 送信後に出すボタン。無ければ /crm-doc/ と同じく予約画面(booking.js)を開くボタン
+  var PROFILES={
+    crm:{companyLabel:'会社名',nameLabel:'氏名',formName:'crm-doc-pdf',sourceFields:true,sendCode:true,pageType:'crm_doc'},
+    partner:{companyLabel:'組織名',nameLabel:'お名前',formName:'partner-doc-pdf',sourceFields:false,sendCode:false,pageType:'partner_doc',
+      meeting:{href:'/meeting/',label:'打ち合わせを予約する（45分・オンライン）'}}
+  };
   var ERR={required:'入力してください',invalid_email:'メールアドレスの形式をご確認ください'};
 
   var link=document.getElementById('pdf-download');
   if(!link||!window.fetch)return;
+  var P=PROFILES[link.getAttribute('data-pdf-form')]||PROFILES.crm;
+  var FIELDS=[
+    {key:'company',label:P.companyLabel,type:'text',ac:'organization',max:100},
+    {key:'name',label:P.nameLabel,type:'text',ac:'name',max:50},
+    {key:'email',label:'メールアドレス',type:'email',ac:'email',max:254}
+  ];
   var pdfHref=link.getAttribute('href');
+  // 保存するときのファイル名(リンクの download の値。空ならPDFのファイル名のまま)
+  var pdfName=link.getAttribute('download')||'';
   // 入力画面を開いただけで、GA4の自動計測が「PDFを保存した」(file_download)と数えないように、リンクの先を入力画面に変える
   link.setAttribute('href','#pdf-form');
   link.removeAttribute('download');
@@ -48,7 +61,7 @@
   // 計測: GTMへ送るイベント(dataLayer)。個人情報(会社名・氏名・メール)は載せない
   function track(event,params){
     try{
-      var d={event:event,lp_type:'consult',page_type:'crm_doc'};
+      var d={event:event,lp_type:'consult',page_type:P.pageType};
       if(params)for(var k in params)d[k]=params[k];
       (window.dataLayer=window.dataLayer||[]).push(d);
     }catch(e){}
@@ -128,7 +141,7 @@
   // ---- 入力画面 ----
   function renderForm(){
     clear(body);
-    body.appendChild(el('p','bk-text','会社名・氏名・メールアドレスをご入力ください。送信するとPDFの保存が始まり、ご入力のメールアドレスにもPDFのリンクをお送りします。'));
+    body.appendChild(el('p','bk-text',P.companyLabel+'・'+P.nameLabel+'・メールアドレスをご入力ください。送信するとPDFの保存が始まり、ご入力のメールアドレスにもPDFのリンクをお送りします。'));
     var form=el('form');
     form.noValidate=true;
     var lead=readLead();
@@ -197,7 +210,9 @@
     });
     if(first){first.focus();return;}
     writeLead({company:data.company,name:data.name,email:data.email});
-    send({company:data.company,name:data.name,email:data.email,hp:hpi.value,c:companyCode(),page:location.origin+location.pathname+location.search});
+    var payload={company:data.company,name:data.name,email:data.email,hp:hpi.value,c:companyCode(),page:location.origin+location.pathname+location.search};
+    if(!P.sendCode)delete payload.c;
+    send(payload);
     sendForm(data,hpi.value);
     track('pdf_form_submit');
     download();
@@ -215,13 +230,15 @@
   // 資料ページの隠しフォーム(form[name=crm-doc-pdf]。流入元の8項目は source-fields.js が入れる)の値と入力を、Netlify に送る(CRM と Slack の知らせのもとになる)。
   // 送り先は自前の受け口 /api/form（CRM・Slack への知らせと Netlify への記録を行う。迷惑判定で消えない）。上の Apps Script への送信とは別で、返事は読まず、失敗しても何も変えない(PDFの保存を止めない)
   var NF_SOURCE=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','landing_page','referrer_host','doc_code'];
+  // パートナー向け(partner-doc-pdf)は、form-name・入力3つ・bot-field だけを送る(流入元も記号も送らない)
   function formParams(data,hp,formEl){
     var p=new URLSearchParams();
-    p.set('form-name','crm-doc-pdf');
+    p.set('form-name',P.formName);
     p.set('bot-field',hp||'');
     p.set('company',data.company);
     p.set('name',data.name);
     p.set('email',data.email);
+    if(!P.sourceFields)return p;
     NF_SOURCE.forEach(function(k){
       var el=formEl&&formEl.elements?formEl.elements.namedItem(k):null;
       p.set(k,el&&typeof el.value==='string'?el.value:'');
@@ -232,7 +249,7 @@
   }
   function sendForm(data,hp){
     try{
-      fetch('/api/form',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formParams(data,hp,document.querySelector('form[name="crm-doc-pdf"]')),keepalive:true}).catch(function(){});
+      fetch('/api/form',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formParams(data,hp,document.querySelector('form[name="'+P.formName+'"]')),keepalive:true}).catch(function(){});
     }catch(e){}
   }
   // ---- /Netlify のフォーム ----
@@ -240,7 +257,7 @@
   function download(){
     var a=document.createElement('a');
     a.href=pdfHref;
-    a.setAttribute('download','');
+    a.setAttribute('download',pdfName);
     a.style.display='none';
     document.body.appendChild(a);
     a.click();
@@ -256,13 +273,19 @@
     box.appendChild(el('p','bk-text','ご入力いただいたメールアドレスにも、PDFと資料ページのリンクをお送りします。'));
     var again=el('a','pf-again','保存が始まらないときは、こちらから保存してください');
     again.href=pdfHref;
-    again.setAttribute('download','');
+    again.setAttribute('download',pdfName);
     box.appendChild(again);
 
     var act=el('div','bk-actions');
     // 続けて無料相談を予約できるように、予約画面(booking.js)を開くボタンを出す
     var top=document.getElementById('cta-top');
-    if(top&&(BOOKING.test(top.href)||top.getAttribute('href')==='#booking')&&window.nausBooking){
+    if(P.meeting){
+      // パートナー向け: 打ち合わせの予約ページ(/meeting/)を別のタブで開く
+      var m=el('a','bk-primary',P.meeting.label);
+      m.href=P.meeting.href;m.target='_blank';m.rel='noopener';
+      m.addEventListener('click',function(){track('cta_click',{cta_location:'pdf_form'});});
+      act.appendChild(m);
+    }else if(top&&(BOOKING.test(top.href)||top.getAttribute('href')==='#booking')&&window.nausBooking){
       var b=el('button','bk-primary','無料相談を予約する（30分・オンライン）');
       b.type='button';
       b.addEventListener('click',function(){
