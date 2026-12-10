@@ -7,6 +7,7 @@ import vm from 'node:vm';
 
 const PDF_JS = readFileSync(new URL('../../assets/pdf-form/pdf-form.js', import.meta.url), 'utf8');
 const CRM_DOC_HTML = readFileSync(new URL('../../crm-doc/index.html', import.meta.url), 'utf8');
+const PARTNER_DOC_HTML = readFileSync(new URL('../../partner-doc/index.html', import.meta.url), 'utf8');
 
 const SOURCE_JS = readFileSync(new URL('../../assets/source-fields/source-fields.js', import.meta.url), 'utf8');
 const BOOKING_JS = readFileSync(new URL('../../assets/booking/booking.js', import.meta.url), 'utf8');
@@ -295,7 +296,7 @@ test('crm-doc-pdf：流入元の8項目は、source-fields.js が隠しフォー
 });
 
 // pdf-form.js の「Netlify のフォーム」の部分（見出しの印の間）を、本物のファイルから取り出して動かす
-function loadPdfParams(search, formValues) {
+function loadPdfParams(search, formValues, profile = 'crm') {
   const a = PDF_JS.indexOf('// ---- Netlify のフォーム(crm-doc-pdf)にも送る ----');
   const b = PDF_JS.indexOf('// ---- /Netlify のフォーム ----');
   assert.ok(a > 0 && b > a, 'pdf-form.js の Netlify の部分が見つからない');
@@ -309,7 +310,9 @@ function loadPdfParams(search, formValues) {
     // 本物のファイルの companyCode（?c= を読む関数）
   });
   const code = /function companyCode\(\)\{[\s\S]*?\n  \}/.exec(PDF_JS)[0];
-  vm.runInContext(`${code}\n${PDF_JS.slice(a, b)}\nout.params = formParams; out.send = sendForm;`, ctx);
+  // 本物のファイルの PROFILES（ページごとの違い）から、指定のものを P にする
+  const profiles = /var PROFILES=\{[\s\S]*?\n  \};/.exec(PDF_JS)[0];
+  vm.runInContext(`${profiles}\nvar P=PROFILES[${JSON.stringify(profile)}];\n${code}\n${PDF_JS.slice(a, b)}\nout.params = formParams; out.send = sendForm;`, ctx);
   return { params: ctx.out.params, send: ctx.out.send, calls };
 }
 const PERSON = { company: '架空株式会社', name: '架空 太郎', email: 'taro@example.test' };
@@ -340,8 +343,56 @@ test('crm-doc-pdf：送信は POST /api/form （form エンコード・keepalive
   const boom = loadPdfParams('', null);
   assert.doesNotThrow(() => boom.send(PERSON, ''));
   // 既存の Apps Script への送信の行はそのまま
-  assert.match(PDF_JS, /send\(\{company:data\.company,name:data\.name,email:data\.email,hp:hpi\.value,c:companyCode\(\),page:location\.origin\+location\.pathname\+location\.search\}\);\n    sendForm\(data,hpi\.value\);/);
+  assert.match(PDF_JS, /var payload=\{company:data\.company,name:data\.name,email:data\.email,hp:hpi\.value,c:companyCode\(\),page:location\.origin\+location\.pathname\+location\.search\};\n    if\(!P\.sendCode\)delete payload\.c;\n    send\(payload\);\n    sendForm\(data,hpi\.value\);/);
   assert.match(PDF_JS, /fetch\(ENDPOINT,\{method:'POST',mode:'no-cors',credentials:'omit',headers:\{'Content-Type':'text\/plain;charset=utf-8'\},body:JSON\.stringify\(payload\)\}\)/);
   // PDF の保存は、Netlify への送信のあとで続く（待たない）
   assert.ok(PDF_JS.indexOf('sendForm(data,hpi.value);') < PDF_JS.indexOf('download();\n    renderDone();'));
+});
+
+// ---- パートナー向けの資料ページ(/partner-doc/)の「PDF で保存」：Netlify のフォーム partner-doc-pdf に送る。流入元・記号は送らない ----
+test('partner-doc-pdf：リンクに data-pdf-form="partner" があり、pdf-form.js と見た目のファイルを読み込む', () => {
+  assert.match(PARTNER_DOC_HTML, /<a [^>]*id="pdf-download"[^>]*href="naus-partner\.pdf"[^>]*data-pdf-form="partner"/);
+  assert.match(PARTNER_DOC_HTML, /<script src="\/assets\/pdf-form\/pdf-form\.js" defer><\/script>/);
+  assert.match(PARTNER_DOC_HTML, /href="\/assets\/booking\/booking\.css"/);
+  assert.match(PARTNER_DOC_HTML, /href="\/assets\/pdf-form\/pdf-form\.css"/);
+  // /crm-doc/ のリンクには付けない（これまでどおり crm の動き）
+  assert.doesNotMatch(CRM_DOC_HTML, /data-pdf-form=/);
+});
+
+test('partner-doc-pdf：隠しフォームは Netlify 用の指定と、form-name・入力3つ・via・bot-field だけを持つ', () => {
+  const m = /<form name="partner-doc-pdf"[^>]*>([\s\S]*?)<\/form>/.exec(PARTNER_DOC_HTML);
+  assert.ok(m, '隠しフォームが無い');
+  assert.match(m[0], /data-netlify="true"/);
+  assert.match(m[0], /netlify-honeypot="bot-field"/);
+  assert.match(m[0], /\shidden>/);
+  const names = [...m[1].matchAll(/name="([^"]+)"/g)].map((x) => x[1]);
+  assert.deepEqual(names, ['form-name', 'company', 'name', 'email', 'via', 'bot-field']);
+});
+
+test('partner-doc-pdf：Netlify に送る中身は form-name・入力3つ・bot-field だけ（?c= があっても記号・流入元は送らない）', () => {
+  const stored = { utm_source: 'note', doc_code: 'C0012' };
+  const p = loadPdfParams('?c=ZZZ', stored, 'partner').params(PERSON, '', { elements: { namedItem: (n) => ({ value: stored[n] }) } });
+  assert.deepEqual([...p.keys()].sort(), ['bot-field', 'company', 'email', 'form-name', 'name']);
+  assert.equal(p.get('form-name'), 'partner-doc-pdf');
+  assert.equal(p.get('company'), '架空株式会社');
+  const { send, calls } = loadPdfParams('', null, 'partner');
+  send(PERSON, 'bot');
+  assert.equal(calls[0].url, '/api/form');
+  assert.equal(calls[0].init.body.get('form-name'), 'partner-doc-pdf');
+  assert.equal(calls[0].init.body.get('bot-field'), 'bot');
+});
+
+test('partner-doc-pdf：Apps Script には記号 c を送らない。欄の名前は組織名・お名前、送信後は /meeting/ へのボタン', () => {
+  const profiles = /var PROFILES=\{[\s\S]*?\n  \};/.exec(PDF_JS)[0];
+  const ctx = vm.createContext({ out: {} });
+  vm.runInContext(`${profiles}\nout.p = PROFILES;`, ctx);
+  const { crm, partner } = ctx.out.p;
+  assert.equal(partner.sendCode, false);
+  assert.equal(partner.sourceFields, false);
+  assert.equal(partner.companyLabel, '組織名');
+  assert.equal(partner.nameLabel, 'お名前');
+  assert.equal(partner.pageType, 'partner_doc');
+  assert.equal(partner.meeting.href, '/meeting/');
+  // /crm-doc/ はこれまでどおり
+  assert.deepEqual({ ...crm }, { companyLabel: '会社名', nameLabel: '氏名', formName: 'crm-doc-pdf', sourceFields: true, sendCode: true, pageType: 'crm_doc' });
 });

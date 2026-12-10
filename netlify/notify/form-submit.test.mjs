@@ -216,6 +216,16 @@ test('受け口：資料ページの PDF（crm-doc-pdf）は画面を移さず 2
   assert.equal(log.record.length, 1);
 });
 
+test('受け口：パートナー向けの資料ページの PDF（partner-doc-pdf）も画面を移さず 204。同じ流れで受付窓口に送る', async (t) => {
+  const log = setup(t);
+  const res = await formSubmit(post({ 'form-name': 'partner-doc-pdf', company: '架空商工会議所', name: '架空 花子', email: 'hanako@example.test', 'bot-field': '' }, { headers: { Referer: `${SITE}/partner-doc/` } }), ctx());
+  assert.equal(res.status, 204);
+  assert.equal(res.headers.get('location'), null);
+  assert.equal(log.intake[0].fields['form-name'], 'partner-doc-pdf');
+  assert.equal(log.intake[0].fields.company, '架空商工会議所');
+  assert.equal(log.record.length, 1);
+});
+
 for (const [label, intake] of [['500 を返す', 500], ['つながらない', 'down']]) {
   test(`受け口：受付窓口が${label}なら、先頭に「⚠」を付けて Slack に1通だけ知らせ、お客様には 303`, async (t) => {
     const log = setup(t, { intake });

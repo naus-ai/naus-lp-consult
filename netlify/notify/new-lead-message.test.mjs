@@ -504,3 +504,12 @@ test('予約：中身がなくても例外にしない', () => {
     ].join('\n'),
   );
 });
+
+test('パートナー向けの資料ページの PDF（partner-doc-pdf）：見出しは協業の資料ページ。取引先は組織名（company）', () => {
+  const message = buildNewLeadMessage({
+    form_name: 'partner-doc-pdf',
+    created_at: at,
+    data: { 'form-name': 'partner-doc-pdf', company: '架空商工会議所', name: '架空 花子', email: 'hanako@example.test' },
+  });
+  assert.match(message.text, /^\*新しい資料請求（協業の資料ページ・パートナー）\*\n取引先：架空商工会議所\n取引先責任者：架空 花子さん\nメール：hanako@example.test\n/);
+});

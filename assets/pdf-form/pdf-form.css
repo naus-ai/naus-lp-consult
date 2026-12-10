@@ -1,4 +1,4 @@
-/* 資料ページ(/crm-doc/)の「資料をPDFで保存する」の入力画面。枠や入力欄は予約画面(/assets/booking/booking.css)の部品を使い、ここでは違うところだけ決める */
+/* 資料ページ(/crm-doc/・/partner-doc/)の「資料をPDFで保存する」の入力画面。枠や入力欄は予約画面(/assets/booking/booking.css)の部品を使い、ここでは違うところだけ決める */
 .pf-dialog{max-width:560px;}
 .bk-fields.pf-fields{grid-template-columns:1fr;}
 .pf-privacy{margin:18px 0 0;font-size:12.5px;line-height:1.9;color:#8A8F9C;}
