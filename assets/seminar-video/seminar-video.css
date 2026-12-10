@@ -1,0 +1,154 @@
+/* セミナー録画の案内カードと登録フォームのモーダル(色は各LPの既存の色) */
+.sv {
+  --sv-navy: #1C2B4B;
+  --sv-orange: #E4691F;
+  --sv-orange-hover: #C95A1D;
+  --sv-text: #232733;
+  --sv-muted: #5A6172;
+  --sv-privacy: #8A8F9C;
+  --sv-line: rgba(28,43,75,.24);
+  --sv-soft: #F3F5F9;
+  --sv-soft-hover: #E7EDF6;
+  --sv-link: #1C2B4B;
+  --sv-shadow: rgba(28,43,75,.22);
+  --sv-scrim: rgba(16,26,48,.62);
+  --sv-head-font: inherit;
+}
+.sv[data-theme="crm"] {
+  --sv-navy: #122442;
+  --sv-orange: #E8721F;
+  --sv-orange-hover: #C95E12;
+  --sv-text: #1B2430;
+  --sv-muted: #626E80;
+  --sv-privacy: #626E80;
+  --sv-line: #C9D2DE;
+  --sv-soft: #F7F8FA;
+  --sv-soft-hover: #EFF4FA;
+  --sv-link: #24477C;
+  --sv-shadow: rgba(16,27,45,.22);
+  --sv-scrim: rgba(13,27,51,.62);
+  --sv-head-font: var(--font-display, inherit);
+}
+
+/* ---- 案内カード ---- */
+.sv-pop {
+  position: fixed; right: 20px; bottom: calc(var(--sv-lift, 0px) + 20px); z-index: 47;
+  width: 300px; box-sizing: border-box; padding: 14px 18px 16px; overflow: hidden;
+  background: #fff; border-radius: 14px; border-top: 4px solid var(--sv-orange);
+  box-shadow: 0 12px 32px var(--sv-shadow);
+  display: flex; flex-direction: column; gap: 6px;
+  font-family: inherit; color: var(--sv-text);
+  opacity: 0; transform: translateY(12px);
+}
+.sv-pop[hidden] { display: none; }
+.sv-pop.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sv-pop { transition: opacity .5s ease, transform .5s cubic-bezier(.22,1,.36,1), bottom .25s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-pop { opacity: 1; transform: none; }
+}
+.sv-pop-close {
+  position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; padding: 0; border: 0;
+  background: none; color: var(--sv-muted); font-family: inherit; font-size: 20px; line-height: 1;
+  cursor: pointer; border-radius: 999px;
+}
+.sv-pop-close:hover { background: var(--sv-soft-hover); color: var(--sv-text); }
+.sv-pop-close:focus-visible, .sv-pop-btn:focus-visible, .sv-close:focus-visible, .sv-submit:focus-visible { outline: 2px solid var(--sv-orange); outline-offset: 2px; }
+.sv-pop-title {
+  margin: 0; font-family: var(--sv-head-font); font-size: 14px; font-weight: 400;
+  line-height: 1.6; letter-spacing: .02em; color: var(--sv-text);
+}
+.sv-pop-title strong { font-weight: 700; color: var(--sv-navy); }
+.sv-pop-title::before { content: ""; float: right; width: 22px; height: 22px; }
+.sv-pop-sub { display: inline-block; margin-top: 4px; font-size: 13px; }
+.sv-pop-title strong span, .sv-pop-sub span { display: inline-block; }
+.sv-pop-btn {
+  margin-top: 6px; display: flex; justify-content: center; align-items: center; gap: 6px; width: 100%;
+  font-family: inherit; font-weight: 700; font-size: 14px; letter-spacing: .04em; line-height: 1.4;
+  color: #fff; background: var(--sv-orange); padding: 10px 16px; border: 0; border-radius: 999px; cursor: pointer;
+}
+.sv-pop-btn:hover { background: var(--sv-orange-hover); }
+@media (max-width: 600px) {
+  .sv-pop { right: 12px; bottom: calc(var(--sv-lift, 0px) + 12px); width: 220px; padding: 15px 10px 10px; gap: 4px; }
+  .sv-pop-close { top: 0; right: 0; }
+  .sv-pop-title::before { width: 24px; height: 17px; }
+  .sv-pop-title { font-size: 11.5px; line-height: 1.5; letter-spacing: 0; }
+  .sv-pop-sub { font-size: 10.5px; margin-top: 2px; }
+  .sv-pop-btn { margin-top: 4px; height: 32px; font-size: 12px; padding: 0 12px; }
+}
+
+/* ---- 縮小タブ(PC幅で×を押した後) ---- */
+.sv-tab {
+  position: fixed; right: 20px; bottom: calc(var(--sv-lift, 0px) + 20px); z-index: 47;
+  display: inline-flex; align-items: center; padding: 10px 18px; border: 0; border-radius: 999px;
+  background: var(--sv-orange); color: #fff; font-family: inherit; font-weight: 700; font-size: 14px; letter-spacing: .04em; line-height: 1.4;
+  box-shadow: 0 8px 24px var(--sv-shadow); cursor: pointer; transition: bottom .25s ease;
+}
+.sv-tab[hidden] { display: none; }
+.sv-tab:hover { background: var(--sv-orange-hover); }
+.sv-tab:focus-visible { outline: 2px solid var(--sv-navy); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sv-tab { transition: none; } }
+
+/* ---- ヘッダー下の帯(スマホ幅で×を押した後)。ヘッダーの中に置き、ヘッダーの真下にぶら下げる ---- */
+.sv-band {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 0;
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 28px; margin: 0; padding: 0 16px; box-sizing: border-box;
+  border: 0; background: #FCEEE3; color: #C0501A;
+  font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.sv-band[data-theme="crm"] { background: #FDF1E7; color: #C95E12; }
+.sv-band[hidden] { display: none; }
+.sv-band:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+/* ---- モーダル ---- */
+.sv-overlay {
+  position: fixed; inset: 0; z-index: 230; display: flex; align-items: center; justify-content: center;
+  padding: 16px; box-sizing: border-box; background: var(--sv-scrim);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.sv-overlay[hidden] { display: none; }
+.sv-dialog {
+  position: relative; width: 100%; max-width: 520px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; background: #fff; border-radius: 20px;
+  box-shadow: 0 24px 56px rgba(16,26,48,.28); padding: clamp(22px,5vw,34px); text-align: left; color: var(--sv-text);
+  font-family: inherit;
+}
+.sv-dialog:focus { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sv-overlay { animation: svFade .18s ease; }
+  .sv-dialog { animation: svPop .22s cubic-bezier(.22,1,.36,1); }
+  @keyframes svFade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes svPop { from { opacity: 0; transform: translateY(10px) scale(.985) } to { opacity: 1; transform: none } }
+}
+.sv-close {
+  position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: var(--sv-soft); color: var(--sv-navy); font-family: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sv-close:hover { background: var(--sv-soft-hover); }
+/* モーダルのサムネイル */
+.sv-modal-img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 362; margin: 0 0 14px; border-radius: 12px; }
+.sv-title {
+  margin: 0 0 12px; padding-right: 40px; font-family: var(--sv-head-font); font-size: clamp(18px,4.4vw,21px); font-weight: 700;
+  line-height: 1.5; color: var(--sv-navy);
+}
+.sv-form { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+.sv-hp { display: none; }
+.sv-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--sv-navy); }
+.sv-req { color: var(--sv-orange); margin-left: 4px; font-size: 12.5px; }
+.sv-field {
+  width: 100%; box-sizing: border-box; font-family: inherit; font-size: 16px; padding: 11px 14px; border-radius: 10px;
+  border: 1.5px solid var(--sv-line); background: #fff; color: var(--sv-text); outline: none;
+}
+.sv-field:focus { border-color: var(--sv-orange); }
+.sv-submit {
+  margin-top: 4px; display: flex; justify-content: center; align-items: center; width: 100%;
+  font-family: inherit; font-weight: 700; font-size: 16px; letter-spacing: .04em; line-height: 1.4;
+  color: #fff; background: var(--sv-orange); padding: 14px 20px; border: 0; border-radius: 999px; cursor: pointer;
+}
+.sv-submit:hover { background: var(--sv-orange-hover); }
+.sv-privacy { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--sv-privacy); }
+.sv-privacy a { color: var(--sv-link); display: inline-block; }
+/* 2つ続くときは、行間ほどの間隔にする(フォームの項目間の間隔14pxを詰める) */
+.sv-privacy + .sv-privacy { margin-top: -10px; }
