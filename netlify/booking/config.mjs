@@ -41,6 +41,11 @@ export const TITLE_VARIANTS = {
   crm_doc: '【CRM無料相談】{company} {name}様',
 };
 
+// 題を TITLE_VARIANTS で変えた予約だけ、予定の説明欄の先頭に付ける1行(この後に空行を1つ入れる)
+export const DESCRIPTION_INTROS = {
+  crm_doc: 'CRM(顧客管理ツール)の切り替え・費用削減についての無料相談です。',
+};
+
 // 予定の説明欄で、会社名の項目名
 export const COMPANY_LABELS = {
   consult: '会社名',

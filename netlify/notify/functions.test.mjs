@@ -490,7 +490,7 @@ test('予定の題：/crm-doc/ の予約（title_variant=crm_doc）だけ「【C
   assert.equal(log.events[0].summary, '【CRM無料相談】架空株式会社 架空 太郎様');
   assert.equal(
     log.events[0].description,
-    ['氏名: 架空 太郎', '会社名: 架空株式会社', 'メールアドレス: taro@example.test', '電話番号: 03-0000-0000', '', '相談内容:', '相談したいです。'].join('\n'),
+    ['CRM(顧客管理ツール)の切り替え・費用削減についての無料相談です。', '', '氏名: 架空 太郎', '会社名: 架空株式会社', 'メールアドレス: taro@example.test', '電話番号: 03-0000-0000', '', '相談内容:', '相談したいです。'].join('\n'),
   );
   // CRM の受付に送る中身は、title_variant を付けない場合と同じ（source は consult のまま・route は空・title_variant は入らない）
   assert.deepEqual(log.intake[0].body.fields, {
@@ -520,6 +520,7 @@ test('予定の題：title_variant が無い・知らない値・文字列でな
     const log = fakeServices(t, { intake: 201 });
     assert.equal((await bookingCall(lead(farSlot(), extra))).status, 200);
     assert.equal(log.events[0].summary, '【ゼロからAI Academy無料相談】架空株式会社 架空 太郎様');
+    assert.ok(log.events[0].description.startsWith('氏名: '));
   }
 });
 
@@ -528,9 +529,11 @@ test('予定の題：士業・お打ち合わせの予約は、title_variant=crm
   let log = fakeServices(t, { intake: 201 });
   assert.equal((await bookingCall(lead(farSlot(), { source: 'shigyo', title_variant: 'crm_doc' }))).status, 200);
   assert.equal(log.events[0].summary, '【ゼロからAI Academy無料相談】架空株式会社 架空 太郎様');
+  assert.ok(log.events[0].description.startsWith('氏名: '));
   log = fakeServices(t, { intake: 201 });
   assert.equal((await bookingCall(meetingLead(farMeetingSlot(), { title_variant: 'crm_doc' }))).status, 200);
   assert.equal(log.events[0].summary, '【naus】お打ち合わせ 架空市 産業振興課 架空 太郎様');
+  assert.ok(log.events[0].description.startsWith('氏名: '));
 });
 
 test('予定の題：CRM セミナー（route=crm_seminar）の予約も題は【CRM無料相談】。説明欄の目印・CRM 受付の route は今までのまま', async (t) => {
@@ -539,6 +542,7 @@ test('予定の題：CRM セミナー（route=crm_seminar）の予約も題は�
   assert.equal((await bookingCall(lead(farSlot(), { route: 'crm_seminar', title_variant: 'crm_doc' }), { referer: `${SITE}/crm/seminar/` })).status, 200);
   assert.equal(log.events[0].summary, '【CRM無料相談】架空株式会社 架空 太郎様');
   assert.ok(log.events[0].description.endsWith('※メモ：CRMセミナー'));
+  assert.ok(log.events[0].description.startsWith('CRM(顧客管理ツール)の切り替え・費用削減についての無料相談です。\n\n氏名: 架空 太郎\n'));
   assert.equal(log.intake[0].body.fields.route, 'crm_seminar');
   assert.equal(log.intake[0].body.fields.source, 'consult');
   assert.ok(!('title_variant' in log.intake[0].body.fields));

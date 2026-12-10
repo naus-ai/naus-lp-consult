@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import {
   decideMode, json, sameOrigin, rateLimited, validateBooking, availableSlots, mockBook, BOOKING,
 } from '../booking/common.mjs';
-import { TITLES, TITLE_VARIANTS, COMPANY_LABELS, MESSAGE_LABELS, ROUTE_MEMOS, bookingConfig } from '../booking/config.mjs';
+import { TITLES, TITLE_VARIANTS, DESCRIPTION_INTROS, COMPANY_LABELS, MESSAGE_LABELS, ROUTE_MEMOS, bookingConfig } from '../booking/config.mjs';
 import { toIso } from '../booking/slots.mjs';
 import { insertEvent, listEvents, deleteEvent, getEvent, meetUrl } from '../booking/google.mjs';
 import { buildBookingMessage } from '../notify/new-lead-message.mjs';
@@ -53,7 +53,9 @@ async function notifyIntake(v, slot, route, created, referrer, receivedAt) {
 function buildEvent(v, start, end, memo, guests = [], titleVariant = '') {
   const template = v.source === 'consult' && titleVariant ? TITLE_VARIANTS[titleVariant] : TITLES[v.source];
   const title = template.replace('{company}', v.company).replace('{name}', v.name);
+  const intro = v.source === 'consult' && titleVariant ? DESCRIPTION_INTROS[titleVariant] : '';
   const lines = [
+    ...(intro ? [intro, ''] : []),
     `氏名: ${v.name}`,
     `${COMPANY_LABELS[v.source]}: ${v.company}`,
     `メールアドレス: ${v.email}`,
