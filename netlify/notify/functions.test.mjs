@@ -2,6 +2,7 @@
 // 本物の Slack・Google には送らない（fetch を差し替えて受け止める）。データはすべて架空
 // （netlify/functions の中にテストを置くと、関数として公開されてしまうため、ここに置く）
 // 使い方：node --test netlify/notify/*.test.mjs
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import submissionCreated from '../functions/submission-created.mjs';
@@ -12,6 +13,8 @@ import { bookingConfig } from '../booking/config.mjs';
 import { computeSlots, toIso } from '../booking/slots.mjs';
 import { readEnv } from '../booking/google.mjs';
 import { buildNewLeadMessage, formatJst } from './new-lead-message.mjs';
+
+const BOOKING_SRC = readFileSync(new URL('../../assets/booking/booking.js', import.meta.url), 'utf8');
 
 const SITE = 'https://ai.naus.co.jp';
 const SLACK = 'https://hooks.slack.com/services/test/test/test'; // 架空の送り先（形だけ Slack の URL）
@@ -530,12 +533,25 @@ test('予定の題：士業・お打ち合わせの予約は、title_variant=crm
   assert.equal(log.events[0].summary, '【naus】お打ち合わせ 架空市 産業振興課 架空 太郎様');
 });
 
-test('予定の題：CRM セミナー（route=crm_seminar）の予約は題が今までのまま。説明欄の目印も変わらない', async (t) => {
+test('予定の題：CRM セミナー（route=crm_seminar）の予約も題は【CRM無料相談】。説明欄の目印・CRM 受付の route は今までのまま', async (t) => {
   setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
   const log = fakeServices(t, { intake: 201 });
-  assert.equal((await bookingCall(lead(farSlot(), { route: 'crm_seminar' }), { referer: `${SITE}/crm/seminar/` })).status, 200);
-  assert.equal(log.events[0].summary, '【ゼロからAI Academy無料相談】架空株式会社 架空 太郎様');
+  assert.equal((await bookingCall(lead(farSlot(), { route: 'crm_seminar', title_variant: 'crm_doc' }), { referer: `${SITE}/crm/seminar/` })).status, 200);
+  assert.equal(log.events[0].summary, '【CRM無料相談】架空株式会社 架空 太郎様');
   assert.ok(log.events[0].description.endsWith('※メモ：CRMセミナー'));
+  assert.equal(log.intake[0].body.fields.route, 'crm_seminar');
+  assert.equal(log.intake[0].body.fields.source, 'consult');
+  assert.ok(!('title_variant' in log.intake[0].body.fields));
+});
+
+test('予定の題：画面が目印(title_variant)を送るのは /crm/ 以下と /crm-doc/ だけ。通常LP・士業・お打ち合わせでは送らない', () => {
+  const line = BOOKING_SRC.split('\n').find((l) => l.includes("data.title_variant='crm_doc'"));
+  assert.ok(line, '目印を付ける行がある');
+  const isCrm = new RegExp(BOOKING_SRC.match(/var IS_CRM=\/(.+)\/\.test\(location\.pathname\);/)[1]);
+  const doc = new RegExp(line.match(/IS_CRM\|\|\/(.+)\/\.test\(location\.pathname\)\)data/)[1]);
+  const sends = (p) => isCrm.test(p) || doc.test(p);
+  for (const p of ['/crm/', '/crm/seminar/', '/crm/thanks.html', '/crm-doc/']) assert.ok(sends(p), p);
+  for (const p of ['/', '/thanks.html', '/shigyo/', '/shigyo/material/', '/meeting/', '/document/', '/crm', '/crm-docx/']) assert.ok(!sends(p), p);
 });
 
 for (const [label, intake] of [['500 を返す', 500], ['つながらない', 'down']]) {
