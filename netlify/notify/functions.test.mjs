@@ -476,6 +476,68 @@ test('予約：受付窓口が 201 なら Slack には送らず、中身（予�
   });
 });
 
+// ---- 予定の題だけを /crm-doc/ の予約で変える（title_variant: 'crm_doc'）。ほかのページ・Slack・CRM の受付は変えない ----
+
+test('予定の題：/crm-doc/ の予約（title_variant=crm_doc）だけ「【CRM無料相談】」になる。説明欄・CRM の受付・Slack の中身は付けない場合と同じ', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  const log = fakeServices(t, { intake: 201 });
+  const slot = farSlot();
+  const res = await bookingCall(lead(slot, { title_variant: 'crm_doc' }), { referer: `${SITE}/crm-doc/` });
+  assert.equal(res.status, 200);
+  assert.equal(log.events[0].summary, '【CRM無料相談】架空株式会社 架空 太郎様');
+  assert.equal(
+    log.events[0].description,
+    ['氏名: 架空 太郎', '会社名: 架空株式会社', 'メールアドレス: taro@example.test', '電話番号: 03-0000-0000', '', '相談内容:', '相談したいです。'].join('\n'),
+  );
+  // CRM の受付に送る中身は、title_variant を付けない場合と同じ（source は consult のまま・route は空・title_variant は入らない）
+  assert.deepEqual(log.intake[0].body.fields, {
+    source: 'consult', start: toIso(slot.start), end: toIso(slot.end), route: '',
+    name: '架空 太郎', company: '架空株式会社', email: 'taro@example.test', phone: '03-0000-0000', message: '相談したいです。',
+    utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', utm_term: '',
+    landing_page: '', referrer_host: '', doc_code: '',
+  });
+  assert.equal(log.slack.length, 0);
+});
+
+test('予定の題：Slack の知らせ（受付窓口が届かないとき）は、title_variant の有無で文面が変わらない', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  t.mock.method(console, 'error', () => {});
+  const texts = [];
+  for (const extra of [{}, { title_variant: 'crm_doc' }]) {
+    const log = fakeServices(t, { intake: 500 });
+    assert.equal((await bookingCall(lead(farSlot(), extra), { referer: `${SITE}/crm-doc/` })).status, 200);
+    texts.push(log.slack[0].text);
+  }
+  assert.equal(texts[0], texts[1]);
+});
+
+test('予定の題：title_variant が無い・知らない値・文字列でないときは、今までの題のまま', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  for (const extra of [{}, { title_variant: '' }, { title_variant: 'other' }, { title_variant: ['crm_doc'] }, { title_variant: 'toString' }]) {
+    const log = fakeServices(t, { intake: 201 });
+    assert.equal((await bookingCall(lead(farSlot(), extra))).status, 200);
+    assert.equal(log.events[0].summary, '【ゼロからAI Academy無料相談】架空株式会社 架空 太郎様');
+  }
+});
+
+test('予定の題：士業・お打ち合わせの予約は、title_variant=crm_doc が付いても題を変えない', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  let log = fakeServices(t, { intake: 201 });
+  assert.equal((await bookingCall(lead(farSlot(), { source: 'shigyo', title_variant: 'crm_doc' }))).status, 200);
+  assert.equal(log.events[0].summary, '【ゼロからAI Academy無料相談】架空株式会社 架空 太郎様');
+  log = fakeServices(t, { intake: 201 });
+  assert.equal((await bookingCall(meetingLead(farMeetingSlot(), { title_variant: 'crm_doc' }))).status, 200);
+  assert.equal(log.events[0].summary, '【naus】お打ち合わせ 架空市 産業振興課 架空 太郎様');
+});
+
+test('予定の題：CRM セミナー（route=crm_seminar）の予約は題が今までのまま。説明欄の目印も変わらない', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  const log = fakeServices(t, { intake: 201 });
+  assert.equal((await bookingCall(lead(farSlot(), { route: 'crm_seminar' }), { referer: `${SITE}/crm/seminar/` })).status, 200);
+  assert.equal(log.events[0].summary, '【ゼロからAI Academy無料相談】架空株式会社 架空 太郎様');
+  assert.ok(log.events[0].description.endsWith('※メモ：CRMセミナー'));
+});
+
 for (const [label, intake] of [['500 を返す', 500], ['つながらない', 'down']]) {
   test(`予約：受付窓口が${label}なら、先頭に「⚠」を付けて Slack に1通だけ知らせる。予約の返事は変わらない`, async (t) => {
     setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });

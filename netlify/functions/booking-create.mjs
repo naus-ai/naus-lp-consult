@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import {
   decideMode, json, sameOrigin, rateLimited, validateBooking, availableSlots, mockBook, BOOKING,
 } from '../booking/common.mjs';
-import { TITLES, COMPANY_LABELS, MESSAGE_LABELS, ROUTE_MEMOS, bookingConfig } from '../booking/config.mjs';
+import { TITLES, TITLE_VARIANTS, COMPANY_LABELS, MESSAGE_LABELS, ROUTE_MEMOS, bookingConfig } from '../booking/config.mjs';
 import { toIso } from '../booking/slots.mjs';
 import { insertEvent, listEvents, deleteEvent, getEvent, meetUrl } from '../booking/google.mjs';
 import { buildBookingMessage } from '../notify/new-lead-message.mjs';
@@ -49,8 +49,10 @@ async function notifyIntake(v, slot, route, created, referrer, receivedAt) {
 }
 
 // guests：予約した人のほかに招待する人（お打ち合わせの MEETING_GUEST_EMAILS。無料相談はいない）
-function buildEvent(v, start, end, memo, guests = []) {
-  const title = TITLES[v.source].replace('{company}', v.company).replace('{name}', v.name);
+// titleVariant：予定タイトルだけを変えるページの区別(通常のLPの予約のときだけ効く)
+function buildEvent(v, start, end, memo, guests = [], titleVariant = '') {
+  const template = v.source === 'consult' && titleVariant ? TITLE_VARIANTS[titleVariant] : TITLES[v.source];
+  const title = template.replace('{company}', v.company).replace('{name}', v.name);
   const lines = [
     `氏名: ${v.name}`,
     `${COMPANY_LABELS[v.source]}: ${v.company}`,
@@ -96,6 +98,8 @@ export default async (req, context) => {
   // 予約したページの目印: 決まった値のときだけ、決まった文言にする(それ以外の値は無視する)
   const route = typeof body.route === 'string' && Object.hasOwn(ROUTE_MEMOS, body.route) ? body.route : '';
   const memo = route ? ROUTE_MEMOS[route] : '';
+  // 予定のタイトルだけを変えるページの目印: 決まった値のときだけ使う(それ以外の値は無視する)。CRM の受付・Slack には送らない
+  const titleVariant = typeof body.title_variant === 'string' && Object.hasOwn(TITLE_VARIANTS, body.title_variant) ? body.title_variant : '';
 
   // 枠の長さ・受付時間・カレンダーは、予約の種類（source）ごとの設定で決める（お打ち合わせは45分・別のカレンダー）
   const cfg = bookingConfig(v.source);
@@ -115,7 +119,7 @@ export default async (req, context) => {
       return json(200, { ok: true, mock: true, start: toIso(slot.start), end: toIso(slot.end), meetUrl: '' });
     }
 
-    const created = await insertEvent(m.env, buildEvent(v, slot.start, slot.end, memo, m.env.guests));
+    const created = await insertEvent(m.env, buildEvent(v, slot.start, slot.end, memo, m.env.guests, titleVariant));
 
     // ほぼ同時に同じ枠へ別の予約が入った場合に備え、登録後にもう一度重なりを確認する。
     // 自分より先に作られた予定と重なっていたら、自分の予定を取り消してエラーを返す

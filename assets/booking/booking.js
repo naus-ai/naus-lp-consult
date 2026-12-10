@@ -504,6 +504,7 @@
     var lead=readLead();
     var data={source:SOURCE,start:st.selected.iso,message:ta.value.trim(),website:hpi.value};
     if(IS_CRM_SEMINAR)data.route='crm_seminar';
+    if(/^\/crm-doc(\/|$)/.test(location.pathname))data.title_variant='crm_doc';
     var first=null;
     FIELDS.forEach(function(f){
       var inp=inputs[f.key];
