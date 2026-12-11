@@ -23,9 +23,20 @@ export const KIND_SETTINGS = {
   meeting: { slotMinutes: 45, stepMinutes: 30, dayEnd: '18:00', bufferMinutes: 0, minLeadHours: 24, maxDaysAhead: 60, calendar: 'meeting' },
 };
 
-// 種類（予約の API が決める source）ごとの設定値
-export function bookingConfig(kind) {
-  return Object.hasOwn(KIND_SETTINGS, kind) ? { ...BOOKING, ...KIND_SETTINGS[kind] } : BOOKING;
+// 予約できる先の日付(maxDaysAhead)だけを変えるページの区別。目印は予定の題と同じ(TITLE_VARIANTS の crm_doc = /crm/ 以下と /crm-doc/)。
+// 通常のLPの無料相談(consult。空き枠の API では kind なし)のときだけ使う。ここにある値だけを受け付け、無ければ BOOKING のまま
+export const DAYS_AHEAD_VARIANTS = {
+  crm_doc: 45, // 今日から45日後(約1.5か月)まで
+};
+
+// 種類（予約の API が決める source）ごとの設定値。variant は上の DAYS_AHEAD_VARIANTS の目印
+export function bookingConfig(kind, variant = '') {
+  const cfg = Object.hasOwn(KIND_SETTINGS, kind) ? { ...BOOKING, ...KIND_SETTINGS[kind] } : BOOKING;
+  const consult = kind === '' || kind === undefined || kind === 'consult';
+  if (consult && typeof variant === 'string' && Object.hasOwn(DAYS_AHEAD_VARIANTS, variant)) {
+    return { ...cfg, maxDaysAhead: DAYS_AHEAD_VARIANTS[variant] };
+  }
+  return cfg;
 }
 
 // LPごとの予定タイトル。{company}{name} に入力値が入る

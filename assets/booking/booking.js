@@ -28,6 +28,8 @@
   var IS_CRM=/^\/crm\//.test(location.pathname);
   // セミナー参加者向けの予約ページ(/crm/seminar/)。予約の内容は /crm/ と同じで、予定の説明欄の末尾に目印が付く(文言は受付処理側で決める)
   var IS_CRM_SEMINAR=/^\/crm\/seminar(\/|$)/.test(location.pathname);
+  // /crm/ 以下と /crm-doc/ の予約は、先の日付まで選べる(日数は受付処理側の DAYS_AHEAD_VARIANTS で決める。予定の題と同じ目印)
+  if(IS_CRM||/^\/crm-doc(\/|$)/.test(location.pathname))API_SLOTS+='?variant=crm_doc';
   // 予約画面の見出し。お打ち合わせのページ以外は共通(CRM構築LPも「無料相談」にそろえた。2026-12-07)
   var TITLE_TEXT=IS_MEETING?'お打ち合わせ(45分・オンライン)のご予約':'無料相談(30分・オンライン)のご予約';
   var COMPANY_LABEL=IS_MEETING?'組織名':SOURCE==='shigyo'?'事務所名':'会社名';
