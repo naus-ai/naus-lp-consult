@@ -292,7 +292,9 @@
     renderConfirm();
   }
 
-  function renderSelect(){
+  // keep=true(週の切り替え): 画面内のスクロール位置をそのまま保つ(週ボタンが画面上で動かないように)
+  function renderSelect(keep){
+    var y=body.scrollTop;
     clear(body);
     mockBanner();
     noticeBox();
@@ -325,10 +327,23 @@
     sec2.appendChild(el('h3','bk-sec-title','カレンダーから選ぶ'));
     renderWeek(sec2);
     body.appendChild(sec2);
-    toTop();
+    if(keep){if(!INLINE)body.scrollTop=y;}
+    else toTop();
   }
 
   function slotsOfDay(key){return st.slots.filter(function(s){return dayKey(s.start)===key;});}
+  // その週(月〜金)に1つでも空きがある時刻の数 = 週表示の行数
+  function rowCount(ws){
+    var times={};
+    for(var i=0;i<5;i++)slotsOfDay(dayKey(ws+i*DAY)).forEach(function(s){times[hm(s.start)]=1;});
+    return Object.keys(times).length;
+  }
+  // 選べる全週のうち最も多い行数(週を切り替えても表の高さが変わらないよう、少ない週は下を空けてこの行数に揃える)
+  function maxRowCount(firstWeek,lastWeek){
+    var n=0;
+    for(var ws=firstWeek;ws<=lastWeek;ws+=7*DAY)n=Math.max(n,rowCount(ws));
+    return n;
+  }
 
   // 5日分(月〜金)の週表示(PC・スマホ共通)
   function renderWeek(sec){
@@ -341,8 +356,8 @@
     var label=el('span','bk-weeklabel',md(st.weekStart)+' 〜 '+md(fri));
     prev.disabled=st.weekStart<=firstWeek;
     next.disabled=st.weekStart>=lastWeek;
-    prev.addEventListener('click',function(){st.weekStart-=7*DAY;renderSelect();});
-    next.addEventListener('click',function(){st.weekStart+=7*DAY;renderSelect();});
+    prev.addEventListener('click',function(){st.weekStart-=7*DAY;renderSelect(true);});
+    next.addEventListener('click',function(){st.weekStart+=7*DAY;renderSelect(true);});
     nav.appendChild(prev);nav.appendChild(label);nav.appendChild(next);
     sec.appendChild(nav);
 
@@ -370,9 +385,20 @@
     }
     // 行: この週に1つでも空きがある時刻(無い週は「空きがありません」)
     var rows=Object.keys(times).sort(function(a,b){return times[a]-times[b];});
+    var fill=maxRowCount(firstWeek,lastWeek);
     if(!rows.length){
+      // 空きの無い週: 揃える行数分の空白を置き、その上に案内文を重ねる
+      for(var r=0;r<fill;r++){
+        var blank=el('div','bk-cell');
+        blank.setAttribute('aria-hidden','true');
+        blank.style.gridRow=String(r+2);
+        blank.style.gridColumn='1/-1';
+        grid.appendChild(blank);
+      }
       var none=el('p','bk-status','この週は空きがありません。');
       none.style.gridColumn='1/-1';
+      if(fill)none.style.gridRow='2 / span '+fill;
+      none.style.alignSelf='center';
       grid.appendChild(none);
     }
     // 行: 640px以下は左端に時刻、各日のマスは ○(予約できる)/×(予約できない)。広い画面は各マスに時刻
@@ -402,6 +428,13 @@
         }
       });
     });
+    // 行数の少ない週: 下に空白の行を足して、最も行数の多い週と同じ高さにする
+    for(var k=rows.length?rows.length:fill;k<fill;k++){
+      var pad=el('div','bk-cell');
+      pad.setAttribute('aria-hidden','true');
+      pad.style.gridColumn='1/-1';
+      grid.appendChild(pad);
+    }
     sec.appendChild(grid);
   }
 
