@@ -240,6 +240,32 @@ input[type=range] { accent-color: #E8721F; cursor: pointer; }
 .plan-inc-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #F0832F; }
 .plan-inc-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fff; line-height: 1.6; }
 .plan-inc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.deliv { border-top: 1px solid rgba(255,255,255,0.14); padding-top: 24px; display: flex; flex-direction: column; gap: 18px; }
+.deliv-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #F0832F; }
+.deliv-flow { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); align-items: stretch; gap: 10px; }
+.deliv-stage { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.deliv-stage-main { border-color: rgba(240,131,47,0.6); background: rgba(240,131,47,0.10); }
+.deliv-stage-head { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: 15.5px; line-height: 1.5; }
+.deliv-stage-head svg { flex-shrink: 0; }
+.deliv-sub { color: #fff; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.deliv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.deliv-chips span { background: rgba(255,255,255,0.10); color: #fff; font-size: 13px; line-height: 1.5; border-radius: 999px; padding: 4px 11px; }
+.deliv-env { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.deliv-env div { display: flex; flex-direction: column; gap: 1px; }
+.deliv-env dt { color: #F0832F; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; }
+.deliv-env dd { margin: 0; color: #fff; font-size: 13.5px; line-height: 1.6; }
+.deliv-arrow { display: flex; align-items: center; justify-content: center; }
+.deliv-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.deliv-steps li { display: flex; align-items: flex-start; gap: 10px; color: #fff; font-size: 14.5px; line-height: 1.7; font-weight: 700; }
+.deliv-num { width: 24px; height: 24px; border-radius: 50%; background: #F0832F; color: #fff; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+@media (max-width: 760px) {
+  .deliv { padding-top: 18px; gap: 14px; }
+  .deliv-flow { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .deliv-arrow svg { transform: rotate(90deg); width: 24px; height: 24px; }
+  .deliv-stage { padding: 14px; gap: 10px; }
+  .deliv-steps { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .deliv-steps li { font-size: 13.5px; }
+}
 .plan-inc-item { display: flex; gap: 10px; align-items: center; color: #fff; font-size: 15.5px; line-height: 1.7; font-weight: 700; background: rgba(255,255,255,0.07); border-radius: 10px; padding: 14px 18px; }
 .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 24px; }
 .plan-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(16,27,45,0.06); padding: 36px; display: flex; flex-direction: column; gap: 18px; }
@@ -271,7 +297,10 @@ input[type=range] { accent-color: #E8721F; cursor: pointer; }
 
 /* ===== 10. ABOUT US ===== */
 .about-wrap { display: flex; flex-direction: column; gap: 56px; }
-.member-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
+.member-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.member-grid > .member-card { flex: 1 1 300px; max-width: calc((100% - 48px) / 3); }
+@media (max-width: 1040px) { .member-grid > .member-card { max-width: calc((100% - 24px) / 2); } }
+@media (max-width: 680px) { .member-grid > .member-card { flex-basis: 100%; max-width: 100%; } }
 .member-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(16,27,45,0.06); padding: 32px; display: flex; flex-direction: column; gap: 16px; }
 .member-role { font-family: var(--font-display); font-size: 19px; font-weight: 700; color: #1B2430; padding-bottom: 14px; border-bottom: 1px solid #E3E8EE; }
 .member-line { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.75; color: #3B4656; }
