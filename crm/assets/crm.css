@@ -297,10 +297,7 @@ input[type=range] { accent-color: #E8721F; cursor: pointer; }
 
 /* ===== 10. ABOUT US ===== */
 .about-wrap { display: flex; flex-direction: column; gap: 56px; }
-.member-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
-.member-grid > .member-card { flex: 1 1 300px; max-width: calc((100% - 48px) / 3); }
-@media (max-width: 1040px) { .member-grid > .member-card { max-width: calc((100% - 24px) / 2); } }
-@media (max-width: 680px) { .member-grid > .member-card { flex-basis: 100%; max-width: 100%; } }
+.member-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
 .member-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(16,27,45,0.06); padding: 32px; display: flex; flex-direction: column; gap: 16px; }
 .member-role { font-family: var(--font-display); font-size: 19px; font-weight: 700; color: #1B2430; padding-bottom: 14px; border-bottom: 1px solid #E3E8EE; }
 .member-line { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.75; color: #3B4656; }
