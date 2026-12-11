@@ -71,13 +71,11 @@
     if (!seats || !price) return;
     var s = +seats.value, p = +price.value;
     var nowY = s * p * 12 / 10000;
-    // 初期構築の目安を計算する。1年目は初期構築＋ClaudeのID(管理者5人分・年約18万円)。AIの利用料は含めない
-    var init = Math.max(30, nowY * 0.3);
+    var save = Math.max(0, nowY - 21);
     setText('sim-seats-v', String(s));
     setText('sim-price-v', p.toLocaleString('ja-JP'));
     setText('sim-now', fmt(nowY));
-    setText('sim-init', fmt(init));
-    setText('sim-y1', fmt(init + 18));
+    setText('sim-save', fmt(save));
   }
   if (seats) seats.addEventListener('input', calc);
   if (price) price.addEventListener('input', calc);
