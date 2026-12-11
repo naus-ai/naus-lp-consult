@@ -188,7 +188,7 @@ for (const path of STAYS) {
 test('note：/crm/?utm_source=note…#booking で開くと、予約画面が開き、noteの目印を CRM のまとまりに覚える', () => {
   const p = load(`/crm/${NOTE_QUERY}#booking`, { referrer: 'https://note.com/naus/n/abc' });
   assert.equal(p.opened, true);
-  assert.ok(textOf(p.overlay).includes('無料相談(30分・オンライン)のご予約'));
+  assert.ok(textOf(p.overlay).includes('無料診断(30分・オンライン)のご予約'));
   assert.ok(textOf(p.overlay).includes('空き状況を確認しています…'));
   // 計測は CRM構築LP のトップから、#booking で開いたものとして送る
   const open = p.events().find((e) => e.event === 'booking_ui_open');
