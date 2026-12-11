@@ -360,6 +360,13 @@ input[type=range] { accent-color: #E8721F; cursor: pointer; }
   .logo { gap: 10px; }
   .logo-naus { font-size: 20px; }
   .logo-name { font-size: 12px; letter-spacing: 0.04em; line-height: 1.4; }
+  .logo-l1, .logo-l2 { display: block; }
+  .logo-l1 { white-space: nowrap; }
+  .logo-l2 > span { display: inline-block; }
+}
+@media (max-width: 374px) {
+  .header-inner { height: 64px; }
+  .logo-name { font-size: 11px; letter-spacing: 0.02em; line-height: 1.35; }
 }
 
 @media (max-width: 960px) {
