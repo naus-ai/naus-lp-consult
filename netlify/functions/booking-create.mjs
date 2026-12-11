@@ -104,7 +104,8 @@ export default async (req, context) => {
   const titleVariant = typeof body.title_variant === 'string' && Object.hasOwn(TITLE_VARIANTS, body.title_variant) ? body.title_variant : '';
 
   // 枠の長さ・受付時間・カレンダーは、予約の種類（source）ごとの設定で決める（お打ち合わせは45分・別のカレンダー）
-  const cfg = bookingConfig(v.source);
+  // 予約できる先の日付は、予定の題と同じ目印(title_variant)で変える(/crm/ 以下と /crm-doc/ の無料相談だけ。空き枠の API と同じ値になる)
+  const cfg = bookingConfig(v.source, titleVariant);
 
   const m = decideMode(context, process.env, cfg.calendar);
   if (m.mode === 'unavailable') return json(503, { error: 'unavailable' });

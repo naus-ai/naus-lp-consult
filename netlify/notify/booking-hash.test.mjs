@@ -159,7 +159,9 @@ for (const path of OPENS) {
   test(`#booking：${path}#booking を開くと、読み込み後に予約画面が開く`, () => {
     const p = load(`${path}#booking`);
     assert.equal(p.opened, true);
-    assert.deepEqual(p.fetchCalls, ['/api/booking/slots']);
+    // /crm/ 以下と /crm-doc/ は、先の日付まで選べる目印を付けて空き枠を聞く
+    const crm = /^\/crm(\/|-doc(\/|$))/.test(path);
+    assert.deepEqual(p.fetchCalls, [crm ? '/api/booking/slots?variant=crm_doc' : '/api/booking/slots']);
     const open = p.events().filter((e) => e.event === 'booking_ui_open');
     assert.equal(open.length, 1);
     assert.equal(open[0].open_source, 'hash');

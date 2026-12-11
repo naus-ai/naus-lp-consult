@@ -13,13 +13,18 @@ export default async (req, context) => {
   if (rateLimited('slots:' + ((context && context.ip) || ''), 60, 60 * 1000)) return json(429, { error: 'rate_limited' });
 
   let kind = '';
+  let variant = '';
   try {
-    const asked = new URL(req.url).searchParams.get('kind');
+    const params = new URL(req.url).searchParams;
+    const asked = params.get('kind');
     if (KINDS.includes(asked)) kind = asked;
+    // 予約できる先の日付だけを変えるページの目印(?variant=crm_doc。知らない値は bookingConfig が無視する)
+    variant = params.get('variant') || '';
   } catch {
     kind = '';
+    variant = '';
   }
-  const cfg = bookingConfig(kind);
+  const cfg = bookingConfig(kind, variant);
 
   // 見るカレンダーは種類ごとに違う（お打ち合わせは無料相談とは別のカレンダー）
   const m = decideMode(context, process.env, cfg.calendar);

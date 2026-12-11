@@ -741,6 +741,65 @@ test('お打ち合わせ：空き枠の API は ?kind=meeting のときだけ45�
   }
 });
 
+// ---- 予約できる先の日付を /crm/ 以下と /crm-doc/ の予約だけ45日にする（目印は予定の題と同じ crm_doc）。ほかの予約は変えない ----
+
+const CRM_CFG = bookingConfig('', 'crm_doc');
+
+test('CRMの予約期間：crm_doc の目印があるときだけ45日先まで。通常LP・士業は14日、お打ち合わせは60日のまま', () => {
+  const now = Date.parse('2026-12-14T21:00:00+09:00'); // 月曜の21時
+  const crm = computeSlots({ now, cfg: CRM_CFG });
+  assert.equal(toIso(crm[0].start), '2026-12-15T10:00:00+09:00'); // 締め切り(12時間前)・受付時間は通常と同じ
+  assert.equal(toIso(crm.at(-1).start), '2027-01-28T18:30:00+09:00'); // 45日後（木曜）の最後の枠まで
+  assert.equal(toIso(computeSlots({ now }).at(-1).start), '2026-12-28T18:30:00+09:00'); // 通常は14日後まで
+  assert.equal(bookingConfig('consult', 'crm_doc').maxDaysAhead, 45);
+  for (const [kind, variant, days] of [
+    ['', '', 14], ['consult', '', 14], ['', 'other', 14], ['', 'toString', 14], ['', ['crm_doc'], 14],
+    ['shigyo', 'crm_doc', 14], ['meeting', 'crm_doc', 60], ['meeting', '', 60],
+  ]) assert.equal(bookingConfig(kind, variant).maxDaysAhead, days, `${kind}/${variant}`);
+  // 期間以外の値は通常の無料相談と同じ
+  const { maxDaysAhead, ...rest } = CRM_CFG;
+  const { maxDaysAhead: _d, ...base } = bookingConfig('');
+  assert.deepEqual(rest, base);
+});
+
+test('CRMの予約期間：空き枠の API は ?variant=crm_doc のときだけ45日先まで返す。お打ち合わせ・知らない値は今のまま', async (t) => {
+  setEnv(t, { ...NO_GOOGLE });
+  const lastDay = async (query) => {
+    const body = await (await slotsCall(query, { deploy: 'deploy-preview' })).json();
+    return body.slots.at(-1).start.slice(0, 10);
+  };
+  const expected = (cfg) => toIso(computeSlots({ now: Date.now(), cfg }).at(-1).start).slice(0, 10);
+  assert.equal(await lastDay('?variant=crm_doc'), expected(CRM_CFG));
+  for (const query of ['', '?variant=other', '?variant=', '?kind=consult&variant=x']) assert.equal(await lastDay(query), expected(bookingConfig('')), query);
+  assert.equal(await lastDay('?kind=meeting&variant=crm_doc'), expected(MEETING_CFG));
+  assert.ok(expected(CRM_CFG) > expected(bookingConfig('')));
+});
+
+test('CRMの予約期間：受付処理も同じ期間で確かめる。CRMの目印付きなら15日より先の枠を予約でき、目印なし・士業では断る', async (t) => {
+  setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
+  const far = computeSlots({ now: Date.now(), cfg: CRM_CFG }).at(-1); // 45日後あたり（通常の14日より先）
+  let log = fakeServices(t, { intake: 201 });
+  assert.equal((await bookingCall(lead(far, { title_variant: 'crm_doc' }), { referer: `${SITE}/crm/` })).status, 200);
+  assert.equal(log.events.length, 1);
+  assert.equal(log.events[0].summary, '【CRM無料相談】架空株式会社 架空 太郎様');
+  for (const extra of [{}, { title_variant: 'other' }, { source: 'shigyo', title_variant: 'crm_doc' }]) {
+    log = fakeServices(t, { intake: 201 });
+    const res = await bookingCall(lead(far, extra));
+    assert.equal(res.status, 409, JSON.stringify(extra));
+    assert.equal(log.events.length, 0);
+  }
+});
+
+test('CRMの予約期間：画面が ?variant=crm_doc を付けるのは /crm/ 以下と /crm-doc/ だけ（予定の題の目印と同じページ）', () => {
+  const line = BOOKING_SRC.split('\n').find((l) => l.includes("API_SLOTS+='?variant=crm_doc'"));
+  assert.ok(line, '目印を付ける行がある');
+  const isCrm = new RegExp(BOOKING_SRC.match(/var IS_CRM=\/(.+)\/\.test\(location\.pathname\);/)[1]);
+  const doc = new RegExp(line.match(/IS_CRM\|\|\/(.+)\/\.test\(location\.pathname\)\)API_SLOTS/)[1]);
+  const sends = (p) => isCrm.test(p) || doc.test(p);
+  for (const p of ['/crm/', '/crm/seminar/', '/crm/thanks/', '/crm/contact-thanks/', '/crm/document/', '/crm-doc/']) assert.ok(sends(p), p);
+  for (const p of ['/', '/thanks.html', '/shigyo/', '/shigyo/material/', '/meeting/', '/document/', '/crm', '/crm-docx/', '/partner-doc/']) assert.ok(!sends(p), p);
+});
+
 test('お打ち合わせ：予定の題は「【naus】お打ち合わせ」、欄は「組織名」「お打ち合わせで話したいこと」。受付窓口には今と同じ形で送る（source は meeting）', async (t) => {
   setEnv(t, { ...GOOGLE, SLACK_WEBHOOK_URL: SLACK });
   const log = fakeServices(t, { intake: 201 });
