@@ -23,7 +23,7 @@
   var band = document.getElementById('sv-band');
   var menuToggle = document.querySelector(pop.getAttribute('data-menu-toggle') || '#none');
   var contact = document.querySelector(pop.getAttribute('data-contact') || '#none');
-  var KEY = 'naus_sv_pop';
+  var KEY = pop.getAttribute('data-store-key') || 'naus_sv_pop';
   var DELAY = 3000;
   var REOPEN_MS = 180000;
 

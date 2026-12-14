@@ -1,0 +1,46 @@
+/* 毎週セミナーの申込(/crm/)。右下の案内とモーダルの見た目は seminar-video.css を使い、ここには足りない分だけ置く */
+
+/* ---- モーダルの入力欄 ---- */
+.sw-help { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--sv-muted); }
+.sw-opt { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--sv-muted); }
+select.sv-field {
+  -webkit-appearance: none; appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23626E80' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px;
+}
+textarea.sv-field { resize: vertical; min-height: 84px; line-height: 1.6; }
+
+/* ---- 右下の案内の本文(3文を段落のように並べる) ---- */
+.sv-pop .sv-pop-sub span { display: block; }
+
+/* ---- SEMINAR の「開催予定」カード(画像なし) ---- */
+.sem-card.sw-card { grid-template-columns: minmax(0, 1fr); margin-bottom: 48px; }
+.sem-card.sw-card:hover { transform: none; box-shadow: none; }
+.sw-card-text { margin: 0; font-size: 14.5px; line-height: 1.8; color: #3B4656; }
+.sw-card-note { margin: 0; font-size: 13px; line-height: 1.7; color: #626E80; }
+.sw-btn { border: 0; font-family: inherit; line-height: 1.4; cursor: pointer; }
+.sw-btn:hover { background: #C95E12; }
+.sw-btn:focus-visible { outline: 2px solid #122442; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .sem-card.sw-card { margin-bottom: 40px; }
+  .sw-card-text { font-size: 14px; }
+}
+
+/* ---- 申込完了ページ(/crm/seminar-thanks/)の、ご参加日時と参加URL ---- */
+.sw-join[hidden], .sw-join-links[hidden], .sw-join-mail[hidden] { display: none; }
+.sw-join { width: 100%; padding-top: 24px; border-top: 1px solid #E6E3DD; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sw-join-links { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
+.sw-join-head { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .04em; color: #8E939C; }
+.sw-join-date { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.5; color: #1E2A4A; }
+.sw-join-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 320px; box-sizing: border-box;
+  padding: 14px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; line-height: 1.4; text-decoration: none; text-align: center;
+  color: #fff; background: linear-gradient(90deg, #EE7B30, #D9571B);
+}
+.sw-join-btn:hover { color: #fff; background: linear-gradient(90deg, #D9651F, #C04A12); }
+.sw-join-btn.is-sub { color: #C8501A; background: #fff; box-shadow: inset 0 0 0 2.5px #C8501A; }
+.sw-join-btn.is-sub:hover { color: #C04A12; background: #FDF1E7; }
+.sw-join-btn:focus-visible { outline: 2px solid #1E2A4A; outline-offset: 2px; }
+.sw-join-urltext { margin: 0; max-width: 100%; font-size: 15px; line-height: 1.6; color: #1E2A4A; word-break: break-all; -webkit-user-select: text; user-select: text; }
+.sw-join-btn { border: 0; cursor: pointer; font-family: inherit; }
+.sw-join-mail { margin: 0; font-size: 15px; line-height: 1.8; color: #4A5468; }

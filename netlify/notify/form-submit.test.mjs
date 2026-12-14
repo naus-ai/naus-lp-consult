@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import formSubmit, { FORM_RATE_LIMIT, THANKS, RECORD_ONLY } from '../functions/form-submit.mjs';
+import formSubmit, { FORM_RATE_LIMIT, THANKS, RECORD_ONLY, SEMINAR_FORMS } from '../functions/form-submit.mjs';
 import submissionCreated from '../functions/submission-created.mjs';
 
 const SITE = 'https://ai.naus.co.jp';
@@ -147,7 +147,7 @@ test('受け口：迷惑対策の欄に値があれば、受付窓口にも Slac
 test('受け口：ふつうの送信は、決まったありがとうのページへ 303。受付窓口には id・page・項目（ip などは除く）を送り、Netlify には via=form-submit 付きで記録する', async (t) => {
   const log = setup(t);
   for (const [name, path] of Object.entries(THANKS)) {
-    if (!path || RECORD_ONLY.has(name)) continue;
+    if (!path || RECORD_ONLY.has(name) || SEMINAR_FORMS.has(name)) continue; // 毎週セミナーは受付窓口に送らない（別のテスト）
     const res = await formSubmit(post({ ...FIELDS, 'form-name': name }), ctx());
     assert.equal(res.status, 303);
     assert.equal(res.headers.get('location'), path);
@@ -309,3 +309,170 @@ for (const formName of ['crm-doc-pdf', 'partner-doc-pdf']) {
     assert.equal(log.record.length, 1);
   });
 }
+
+// ---- 毎週セミナーの申込（seminar-weekly）。時刻は 2026-12-14 21:00（日本時間）に固定 ----
+const GAS = 'https://script.google.com/macros/s/test-deploy/exec'; // 架空
+const NOW = Date.parse('2026-12-14T21:00:00+09:00');
+const WEEKLY = { 'form-name': 'seminar-weekly', seminar_date: '2026-12-15', office: '架空株式会社', name: '架空 太郎', email: 'taro@example.test', tel: '03-0000-0000', message: 'テストです。', utm_source: 'test', 'bot-field': '', via: '' };
+
+// gas：Apps Script の応答（JSON の中身、'down'＝つながらない、'html'＝JSON でない）。env：false なら URL・合言葉を消す
+function setupWeekly(t, { gas = { ok: true, status: 'sent', sender: 'alias' }, env = true, now = NOW } = {}) {
+  const keys = ['SLACK_WEBHOOK_URL', 'INTAKE_URL', 'INTAKE_KEY', 'SEMINAR_MAIL_URL', 'SEMINAR_MAIL_KEY'];
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  Object.assign(process.env, { SLACK_WEBHOOK_URL: SLACK, INTAKE_URL: INTAKE, INTAKE_KEY: 'test-intake-key' });
+  if (env) Object.assign(process.env, { SEMINAR_MAIL_URL: GAS, SEMINAR_MAIL_KEY: 'test-mail-key' });
+  else { delete process.env.SEMINAR_MAIL_URL; delete process.env.SEMINAR_MAIL_KEY; }
+  t.after(() => { for (const [k, v] of Object.entries(saved)) (v === undefined ? delete process.env[k] : (process.env[k] = v)); });
+  t.mock.timers.enable({ apis: ['Date'], now });
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'log', () => {});
+  const log = { intake: [], slack: [], record: [], gas: [] };
+  t.mock.method(globalThis, 'fetch', async (input, init = {}) => {
+    const url = String(input);
+    if (url.startsWith(INTAKE)) { log.intake.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); }
+    if (url.startsWith('https://hooks.slack.com')) { log.slack.push(JSON.parse(init.body)); return new Response('ok'); }
+    if (url.startsWith(GAS)) {
+      log.gas.push({ init, body: JSON.parse(init.body) });
+      if (gas === 'down') throw new TypeError('fetch failed');
+      if (gas === 'html') return new Response('<html>Sign in</html>', { status: 200 });
+      return new Response(JSON.stringify(gas), { status: 200 });
+    }
+    log.record.push({ url, params: new URLSearchParams(String(init.body)) });
+    return new Response(null, { status: 303 });
+  });
+  return log;
+}
+const prod = () => ctx({ deploy: { context: 'production' } });
+
+test('毎週セミナー：完了ページ /crm/seminar-thanks/ へ 303。CRM の受付窓口には送らず、申込メールを頼み、Slack に1通。Netlify には via=form-submit 付きで全項目を記録', async (t) => {
+  const log = setupWeekly(t);
+  const res = await formSubmit(post(WEEKLY, { headers: { Referer: `${SITE}/crm/` } }), prod());
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get('location'), '/crm/seminar-thanks/?d=2026-12-15');
+  assert.equal(log.intake.length, 0);
+  assert.equal(log.gas.length, 1);
+  const body = log.gas[0].body;
+  assert.deepEqual(Object.keys(body).sort(), ['company', 'date', 'email', 'id', 'key', 'name', 'test']);
+  assert.deepEqual([body.company, body.name, body.email, body.date, body.test, body.key], ['架空株式会社', '架空 太郎', 'taro@example.test', '2026-12-15', false, 'test-mail-key']);
+  assert.match(body.id, /^[0-9a-f-]{36}$/);
+  assert.equal(log.gas[0].init.redirect, 'follow');
+  assert.equal(log.slack.length, 1);
+  const text = log.slack[0].text;
+  assert.ok(text.startsWith('*新しいセミナー申込（CRM構築 LP・毎週セミナー）*\n参加希望日：12/15(火) 12:00〜12:30\n申込メール：送信済み（送信元：設定した別名のアドレス）\n取引先：架空株式会社'), text);
+  assert.ok(!text.includes('⚠') && !text.includes('【テスト】') && !text.includes('seminar_date'));
+  assert.ok(text.includes('電話：03-0000-0000') && text.includes('内容：テストです。') && text.includes(`ページ：${SITE}/crm/`));
+  assert.equal(log.record.length, 1);
+  assert.equal(log.record[0].params.get('via'), 'form-submit');
+  assert.equal(log.record[0].params.get('seminar_date'), '2026-12-15');
+  assert.equal(log.record[0].params.get('tel'), '03-0000-0000');
+});
+
+test('毎週セミナー：本番以外（デプロイプレビュー・ローカル）からの申込は test: true で頼み、Slack の先頭に【テスト】', async (t) => {
+  const log = setupWeekly(t, { gas: { ok: true, status: 'test_sent', sender: 'default' } });
+  for (const c of [ctx(), ctx({ deploy: { context: 'deploy-preview' } }), ctx({ deploy: { context: 'branch-deploy' } })]) {
+    await formSubmit(post(WEEKLY), c);
+  }
+  assert.deepEqual(log.gas.map((g) => g.body.test), [true, true, true]);
+  for (const m of log.slack) {
+    assert.ok(m.text.startsWith('【テスト】\n*新しいセミナー申込'), m.text);
+    assert.ok(m.text.includes('申込メール：試験用のアドレスに送信済み（送信元：自動メールを公開したアカウントのアドレス）'));
+  }
+});
+
+for (const [label, opts, first] of [
+  ['自動メールの環境変数が無い', { env: false }, '⚠ 申込メール未送信（自動メールの設定がありません）。手で参加URLを送ってください'],
+  ['Apps Script が送信に失敗した', { gas: { ok: false, code: 'send_failed' } }, '⚠ 申込メール未送信（理由：送信の失敗）。手で参加URLを送ってください'],
+  ['Apps Script を止めている', { gas: { ok: false, code: 'disabled' } }, '⚠ 申込メール未送信（理由：自動メールを止めています）。手で参加URLを送ってください'],
+  ['応答が JSON でない', { gas: 'html' }, '⚠ 申込メール未送信（理由：応答が読めません。公開の設定を確かめてください）。手で参加URLを送ってください'],
+  ['つながらない', { gas: 'down' }, '⚠ 申込メールが送れたか不明（応答がありません）。自動メールを公開したアカウントの「送信済み」を確かめてから、無ければ手で送ってください'],
+  ['同じ方・同じ日の2回目', { gas: { ok: true, status: 'duplicate' } }, '同じ方・同じ日の2回目の申込のため、メールは送っていません'],
+]) {
+  test(`毎週セミナー：${label}ときも、申込は受け付け（303）、Slack に先頭の1行付きで1通だけ`, async (t) => {
+    const log = setupWeekly(t, opts);
+    const res = await formSubmit(post(WEEKLY), prod());
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get('location'), '/crm/seminar-thanks/?d=2026-12-15');
+    assert.equal(log.intake.length, 0);
+    assert.equal(log.slack.length, 1);
+    assert.ok(log.slack[0].text.startsWith(`${first}\n*新しいセミナー申込`), log.slack[0].text);
+    assert.ok(!log.slack[0].text.includes('CRM に送れなかった'));
+    assert.equal(log.record.length, 1);
+  });
+}
+
+test('毎週セミナー：名簿への追記に失敗したときは、その1行を足す（⚠ は付けない）', async (t) => {
+  const log = setupWeekly(t, { gas: { ok: true, status: 'sent', warning: 'sheet', sender: 'alias' } });
+  await formSubmit(post(WEEKLY), prod());
+  assert.ok(log.slack[0].text.includes('申込メール：送信済み（送信元：設定した別名のアドレス）\n（名簿への追記に失敗。メールは送信済み）'));
+  assert.ok(!log.slack[0].text.includes('⚠'));
+});
+
+test('毎週セミナー：選択肢にあり得ない参加希望日（形が違う・開催日でない・範囲外・過去・なし）は 400。メールも Slack も記録もしない', async (t) => {
+  const log = setupWeekly(t);
+  for (const date of ['', '2026-12-18', '2026-12-25', '2027-01-05', '2026-12-08', '2026-12-15T12:00', 'x']) {
+    const res = await formSubmit(post({ ...WEEKLY, seminar_date: date }), prod());
+    assert.equal(res.status, 400, date);
+    assert.ok((await res.text()).includes('送信できませんでした'));
+  }
+  const { seminar_date: _, ...noDate } = WEEKLY;
+  assert.equal((await formSubmit(post(noDate), prod())).status, 400);
+  assert.equal(log.gas.length + log.slack.length + log.record.length + log.intake.length, 0);
+});
+
+test('毎週セミナー：当日 11:00 を過ぎた回は 409 の「締め切りました」の案内（日程を選び直すリンク付き）。10:59 は受け付ける', async (t) => {
+  const log = setupWeekly(t, { now: Date.parse('2026-12-15T11:00:00+09:00') });
+  const res = await formSubmit(post(WEEKLY), prod());
+  assert.equal(res.status, 409);
+  const html = await res.text();
+  assert.ok(html.includes('この回の受付は締め切りました') && html.includes('別の日をお選びください') && html.includes('href="/crm/#seminar"'));
+  assert.ok(!html.includes('架空'));
+  assert.equal(log.gas.length + log.slack.length + log.record.length, 0);
+  t.mock.timers.setTime(Date.parse('2026-12-15T10:59:59+09:00'));
+  assert.equal((await formSubmit(post(WEEKLY), prod())).status, 303);
+  assert.equal(log.gas.length, 1);
+});
+
+test('毎週セミナー：迷惑対策の欄に値があれば、記録だけ（申込メールも Slack も出さない）', async (t) => {
+  const log = setupWeekly(t);
+  const res = await formSubmit(post({ ...WEEKLY, 'bot-field': 'spam' }), prod());
+  assert.equal(res.status, 303);
+  assert.equal(log.gas.length + log.slack.length + log.intake.length, 0);
+  assert.equal(log.record.length, 1);
+});
+
+test('毎週セミナー：決まりに合わない送信（別のサイトの Origin）は、申込メールを頼まず、via なしで Netlify に送り直すだけ', async (t) => {
+  const log = setupWeekly(t);
+  const res = await formSubmit(post(WEEKLY, { headers: { Origin: 'https://evil.example' } }), prod());
+  assert.equal(res.status, 303);
+  assert.equal(log.gas.length + log.slack.length + log.intake.length, 0);
+  assert.equal(log.record.length, 1);
+  assert.equal(log.record[0].params.has('via'), false);
+});
+
+test('毎週セミナー：記録（console）に入力値・URL・合言葉を残さない', async (t) => {
+  setupWeekly(t, { gas: { ok: false, code: 'send_failed' } });
+  const logs = [];
+  console.error.mock.mockImplementation((...a) => logs.push(a.join(' ')));
+  console.log.mock.mockImplementation((...a) => logs.push(a.join(' ')));
+  await formSubmit(post(WEEKLY), prod());
+  const all = logs.join('\n');
+  assert.ok(all.includes('send_failed') || all.includes('failed'));
+  for (const s of ['taro@example.test', '架空', 'test-deploy', 'test-mail-key', '2026-12-15']) assert.ok(!all.includes(s), s);
+});
+
+test('submission-created：受け口の確かめを通らなかった毎週セミナーの申込は、CRM に送らず、Slack に「⚠」付きで1通', async (t) => {
+  const log = setupWeekly(t);
+  const req = new Request(`${SITE}/.netlify/functions/submission-created`, {
+    method: 'POST',
+    body: JSON.stringify({ payload: { id: 'x', form_name: 'seminar-weekly', created_at: '2026-12-14T12:00:00Z', data: { ...WEEKLY, via: '' } } }),
+  });
+  assert.equal(await (await submissionCreated(req)).text(), 'ok');
+  assert.equal(log.intake.length, 0);
+  assert.equal(log.gas.length, 0);
+  assert.equal(log.slack.length, 1);
+  assert.ok(log.slack[0].text.startsWith('⚠ 申込メール未送信（受け口の確認を通らなかった申込。内容を確かめてから手で送ってください）\n*新しいセミナー申込（CRM構築 LP・毎週セミナー）*\n参加希望日：12/15(火) 12:00〜12:30'));
+  // 受け口で処理済み（via=form-submit）なら何もしない
+  const handled = new Request(`${SITE}/.netlify/functions/submission-created`, { method: 'POST', body: JSON.stringify({ payload: { form_name: 'seminar-weekly', data: { ...WEEKLY, via: 'form-submit' } } }) });
+  await submissionCreated(handled);
+  assert.equal(log.slack.length, 1);
+});
