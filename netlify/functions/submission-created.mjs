@@ -12,6 +12,7 @@ import { buildFormIntakeItem, sendToIntake } from '../notify/intake.mjs';
 // 予備の Slack は3秒で諦める。6秒＋3秒＝9秒で、Netlify の時間の上限10秒に収める
 export const FORM_INTAKE_TIMEOUT_MS = 6000;
 export const FORM_FALLBACK_SLACK_TIMEOUT_MS = 3000;
+export const SEMINAR_UNCHECKED_NOTE = '⚠ 申込メール未送信（受け口の確認を通らなかった申込。内容を確かめてから手で送ってください）';
 
 export default async (req) => {
   let payload;
@@ -24,6 +25,13 @@ export default async (req) => {
   // /api/form（form-submit）が処理済みで、記録のために Netlify に送り直したもの（via=form-submit）は、もう知らせたので何もしない。
   // 古いページから Netlify に直接届いた送信（via がないもの）だけ、これまでどおり知らせる
   if (payload?.data?.via === 'form-submit') return new Response('ok');
+  // 毎週セミナーの申込が、受け口（/api/form）の確かめを通らずにここへ来たときは、CRM には送らず、Slack に「⚠」付きで知らせる
+  // （参加希望日の確かめも申込メールもしていないため、人が内容を見て判断する）
+  const formName = payload?.form_name ?? payload?.data?.['form-name'];
+  if (formName === 'seminar-weekly') {
+    await postToSlack(buildNewLeadMessage(payload, { notes: [SEMINAR_UNCHECKED_NOTE] }), FORM_FALLBACK_SLACK_TIMEOUT_MS);
+    return new Response('ok');
+  }
   // 知らせるフォームだけ、CRM の受付窓口に送る。届かなかったときだけ、Slack に直接知らせる（先頭に「⚠」）
   if (!buildNewLeadMessage(payload)) return new Response('ok');
   const delivered = await sendToIntake(buildFormIntakeItem(payload), process.env, fetch, Date.now, FORM_INTAKE_TIMEOUT_MS);

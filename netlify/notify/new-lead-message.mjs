@@ -3,6 +3,7 @@
 // 送信・予約したページ（この LP のページのときだけ）。予約は、何経由かと予約の日時も載せる。流入元（UTM など）は、そのほかの項目として載る。
 // フォームの送信で流入元の7項目がすべて空なら、送信したページの URL から utm と landing_page を埋め、「（ページの URL から）」と印を付ける。
 // IP アドレスとブラウザの種類は載せない（IS の対応には使わない個人の手がかりのため）
+import { seminarLabel } from '../seminar/schedule.mjs';
 
 // どのフォームか（form-name）→ 見出しと、取引先（会社名・事務所名）と電話の欄の名前
 export const FORMS = {
@@ -18,6 +19,8 @@ export const FORMS = {
   'partner-doc-pdf': { title: '新しい資料請求（協業の資料ページ・パートナー）', company: 'company', phone: 'phone' },
   // セミナー録画のフォーム（通常 LP・CRM 構築 LP の両方に同じフォームがある）
   'seminar-video': { title: '新しい動画視聴の登録（セミナー録画）', company: 'company', phone: 'phone' },
+  // 毎週セミナーの申込（CRM構築 LP）。CRM の受付窓口には送らず、受け口から Slack に直接知らせる
+  'seminar-weekly': { title: '新しいセミナー申込（CRM構築 LP・毎週セミナー）', company: 'office', phone: 'tel' },
 };
 
 const MAX_FIELD = 200;
@@ -25,7 +28,7 @@ const MAX_MESSAGE = 1000;
 const EMPTY = '（未記入）';
 const SITE = 'https://ai.naus.co.jp/';
 // 「そのほかの項目」に出さないもの（決まった行に出す項目と、Netlify が足す項目）
-const KNOWN = new Set(['form-name', 'bot-field', 'company', 'office', 'name', 'email', 'phone', 'tel', 'message', 'ip', 'user_agent', 'referrer']);
+const KNOWN = new Set(['form-name', 'bot-field', 'company', 'office', 'name', 'email', 'phone', 'tel', 'message', 'ip', 'user_agent', 'referrer', 'seminar_date']);
 
 // Slack の書き方で意味を持つ文字を逃がす（名前などに <!channel> や <https://…|…> を入れられても、メンションやリンクにしない）
 export function escapeSlack(text) {
@@ -131,9 +134,17 @@ export function formatJst(iso) {
 // CRM の受付窓口に送れなかったときの予備の知らせの先頭の行（先頭に付けて、CRM からの知らせと見分ける）
 export const FALLBACK_NOTE = '⚠ CRM に送れなかったため、LP から直接知らせています';
 
+// 参加希望日の行（seminar_date があるときだけ）。'YYYY-MM-DD' なら「12/15(火) 12:00〜12:30」、それ以外は逃がしてそのまま
+function seminarDateLines(data) {
+  if (typeof data?.seminar_date !== 'string') return [];
+  const label = seminarLabel(data.seminar_date);
+  return [`参加希望日：${label ?? line(data, 'seminar_date')}`];
+}
+
 // Netlify の送信の中身（payload）から、Slack に送る文を作る。知らせないフォームなら null
 // fallback: true のときは、先頭に予備の知らせの印を付ける
-export function buildNewLeadMessage(payload, { fallback = false } = {}) {
+// notes：見出しの前に足す行（⚠ など）。details：参加希望日の行のあとに足す行（メールの送信結果など）。どちらもこちらで作った文だけを渡す
+export function buildNewLeadMessage(payload, { fallback = false, notes = [], details = [] } = {}) {
   const formName = payload?.form_name ?? payload?.data?.['form-name'];
   const form = FORMS[formName];
   if (!form) return null;
@@ -141,7 +152,10 @@ export function buildNewLeadMessage(payload, { fallback = false } = {}) {
   const name = line(data, 'name');
   const lines = [
     ...(fallback ? [FALLBACK_NOTE] : []),
+    ...notes,
     `*${form.title}*`,
+    ...seminarDateLines(data),
+    ...details,
     `取引先：${line(data, form.company)}`,
     `取引先責任者：${name === EMPTY ? EMPTY : `${name}さん`}`,
     `メール：${line(data, 'email')}`,
