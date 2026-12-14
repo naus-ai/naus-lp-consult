@@ -157,6 +157,8 @@ input[type=range] { accent-color: #E8721F; cursor: pointer; }
 .why-text { margin: 0; font-size: 15.5px; line-height: 1.9; color: #3B4656; }
 .why-card.is-dark .why-text { color: #DCE6F2; }
 
+.job-note { margin-top: 40px; background: #fff; border-radius: 12px; padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: center; text-align: center; }
+.job-note span { font-family: var(--font-display); font-size: 19px; font-weight: 700; color: #1B2430; }
 /* ===== 2.3 SOLUTION ===== */
 .sol-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
 .sol-card { word-break: auto-phrase; text-wrap: pretty; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(16,27,45,0.06); padding: 28px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -515,6 +517,8 @@ input[type=range] { accent-color: #E8721F; cursor: pointer; }
   .why-row { padding: 11px 14px; font-size: 14px; }
   .why-text { font-size: 14px; line-height: 1.8; }
 
+  .job-note { margin-top: 28px; padding: 20px 18px; }
+  .job-note span { font-size: 15.5px; line-height: 1.7; word-break: auto-phrase; }
   /* SOLUTION */
   .sol-card { padding: 22px 18px; gap: 12px; }
   .sol-n { font-size: 18px; }
