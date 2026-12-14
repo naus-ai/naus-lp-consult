@@ -253,7 +253,8 @@ export default async (req, context) => {
     }
   };
 
-  const thanks = THANKS[formName];
+  // 毎週セミナーは、完了ページに参加日を渡す（確かめ済みの YYYY-MM-DD だけ）
+  const thanks = SEMINAR_FORMS.has(formName) ? `${THANKS[formName]}?d=${fields.seminar_date}` : THANKS[formName];
   const response = thanks ? reply(303, { Location: thanks }) : reply(204);
   // お客様への返事を先に返し、知らせは返事のあとに続ける（context.waitUntil がなければ、返事の前に済ませる）
   if (context && typeof context.waitUntil === 'function') context.waitUntil(work());

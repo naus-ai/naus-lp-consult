@@ -61,7 +61,7 @@
     var p = ymd.split('-');
     return Number(p[1]) + '/' + Number(p[2]) + '(' + WEEKDAY_LABELS[weekdayOf(ymd)] + ') 12:00〜12:30';
   }
-  window.nausSeminarWeekly = { availableDates: availableDates, label: label };
+  window.nausSeminarWeekly = { availableDates: availableDates, label: label, isSeminarDay: isSeminarDay };
 
   // ---- 選択肢を入れる ----
   var selects = document.querySelectorAll('select[name="seminar_date"]');

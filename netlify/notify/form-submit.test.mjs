@@ -348,7 +348,7 @@ test('毎週セミナー：完了ページ /crm/seminar-thanks/ へ 303。CRM �
   const log = setupWeekly(t);
   const res = await formSubmit(post(WEEKLY, { headers: { Referer: `${SITE}/crm/` } }), prod());
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get('location'), '/crm/seminar-thanks/');
+  assert.equal(res.headers.get('location'), '/crm/seminar-thanks/?d=2026-12-15');
   assert.equal(log.intake.length, 0);
   assert.equal(log.gas.length, 1);
   const body = log.gas[0].body;
@@ -391,7 +391,7 @@ for (const [label, opts, first] of [
     const log = setupWeekly(t, opts);
     const res = await formSubmit(post(WEEKLY), prod());
     assert.equal(res.status, 303);
-    assert.equal(res.headers.get('location'), '/crm/seminar-thanks/');
+    assert.equal(res.headers.get('location'), '/crm/seminar-thanks/?d=2026-12-15');
     assert.equal(log.intake.length, 0);
     assert.equal(log.slack.length, 1);
     assert.ok(log.slack[0].text.startsWith(`${first}\n*新しいセミナー申込`), log.slack[0].text);

@@ -13,6 +13,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="../assets/thanks.css">
+<link rel="stylesheet" href="/assets/seminar-weekly/seminar-weekly.css">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -32,8 +33,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <span class="t-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
     <h1 class="t-title">お申し込みありがとうございます</h1>
     <p class="t-desc">ご入力いただいたメールアドレスに、参加日時と参加方法をお送りしました。<br>しばらくたってもメールが届かない場合は、迷惑メールフォルダをご確認ください。<br>それでも見当たらない場合は、info@naus.co.jp までご連絡ください。</p>
+    <div class="sw-join" id="sw-join" hidden>
+      <p class="sw-join-head">ご参加日時</p>
+      <p class="sw-join-date" id="sw-join-date"></p>
+      <div class="sw-join-links" id="sw-join-links" hidden>
+        <p class="sw-join-head">参加URL</p>
+        <a class="sw-join-btn" id="sw-join-url" href="#" target="_blank" rel="noopener">参加URLを開く</a>
+        <a class="sw-join-btn is-sub" id="sw-join-cal" href="#" target="_blank" rel="noopener">Googleカレンダーに追加</a>
+      </div>
+      <p class="sw-join-mail" id="sw-join-mail" hidden>参加方法はメールでご案内します</p>
+    </div>
   </div>
   <a href="/crm/" class="t-back">← ページに戻る</a>
 </main>
+<script src="/assets/seminar-weekly/seminar-weekly.js"></script>
+<script src="/assets/seminar-weekly/seminar-thanks.js"></script>
 </body>
 </html>
