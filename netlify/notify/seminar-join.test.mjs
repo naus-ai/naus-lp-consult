@@ -66,40 +66,89 @@ test('カレンダーのリンク：題名・12:00〜12:30（日本時間）を�
   assert.equal(u.searchParams.get('ctz'), 'Asia/Tokyo');
 });
 
-// 完了ページの JS を偽の document・fetch で動かす
-function runThanks(search, respond) {
+// 完了ページの JS を偽の document・fetch・クリップボードで動かす。
+// clipboard：'ok'＝navigator.clipboard で写せる / 'reject'＝写せない / 'none'＝無い。exec：execCommand('copy') の結果
+function runThanks(search, respond, { clipboard = 'ok', exec = true } = {}) {
   const els = {};
-  for (const id of ['sw-join', 'sw-join-date', 'sw-join-links', 'sw-join-url', 'sw-join-cal', 'sw-join-mail']) {
-    els[id] = { id, hidden: id === 'sw-join' || id === 'sw-join-links' || id === 'sw-join-mail', textContent: '', href: '#', innerHTML: '' };
+  for (const id of ['sw-join', 'sw-join-date', 'sw-join-links', 'sw-join-urltext', 'sw-join-copy', 'sw-join-cal', 'sw-join-mail']) {
+    els[id] = { id, hidden: id === 'sw-join' || id === 'sw-join-links' || id === 'sw-join-mail', textContent: '', href: '#', innerHTML: '', listeners: {} };
+    els[id].addEventListener = (type, fn) => { els[id].listeners[type] = fn; };
   }
-  const calls = [];
-  const window = {};
+  els['sw-join-copy'].textContent = '参加URLをコピー';
+  const log = { fetch: [], clip: [], exec: [], selected: null, timers: [] };
+  const window = { getSelection: () => ({ removeAllRanges() {}, addRange(r) { log.selected = r.node; } }) };
+  const navigator = clipboard === 'none' ? {} : { clipboard: { writeText: async (v) => { log.clip.push(v); if (clipboard === 'reject') throw new Error('denied'); } } };
   const context = {
     window,
+    navigator,
     location: { search },
     URLSearchParams,
-    document: { getElementById: (id) => els[id] ?? null, querySelectorAll: () => [] },
-    fetch: async (url, init) => { calls.push({ url, init }); return respond(url); },
+    setTimeout: (fn, ms) => { log.timers.push([fn, ms]); return 1; },
+    clearTimeout: () => {},
+    document: {
+      getElementById: (id) => els[id] ?? null,
+      querySelectorAll: () => [],
+      createElement: () => ({ value: '', style: {}, setAttribute() {}, select() {} }),
+      createRange: () => ({ selectNodeContents(n) { this.node = n; } }),
+      body: { appendChild(a) { log.exec.push(a.value); }, removeChild() {} },
+      execCommand: (cmd) => cmd === 'copy' && exec,
+    },
+    fetch: async (url) => { log.fetch.push(url); return respond(url); },
     Date,
   };
   vm.runInNewContext(WEEKLY_JS, context);
   vm.runInNewContext(THANKS_JS, context);
-  return { els, calls, done: window.nausSeminarThanks ?? Promise.resolve() };
+  return { els, log, calls: log.fetch, done: window.nausSeminarThanks ?? Promise.resolve() };
 }
 const ok = (body) => new Response(JSON.stringify(body), { status: 200 });
+const flush = () => new Promise((r) => setTimeout(r, 0));
 
-test('完了ページ：正しい d なら「ご参加日時」を文字として出し、参加URL・カレンダーのボタンにリンクを入れる', async () => {
+test('完了ページ：正しい d なら「ご参加日時」を文字として出し、参加URLを文字（リンクにしない）で、カレンダーのボタンにリンクを入れる', async () => {
   const cal = calendarUrl('2026-12-15', MEET);
   const page = runThanks('?d=2026-12-15', () => ok({ url: MEET, calendar: cal }));
   await page.done;
   assert.equal(page.els['sw-join'].hidden, false);
   assert.equal(page.els['sw-join-date'].textContent, '12/15(火) 12:00〜12:30');
   assert.equal(page.els['sw-join-date'].innerHTML, '');
-  assert.equal(page.calls[0].url, '/api/seminar-join?d=2026-12-15');
+  assert.equal(page.calls[0], '/api/seminar-join?d=2026-12-15');
   assert.equal(page.els['sw-join-links'].hidden, false);
-  assert.equal(page.els['sw-join-url'].href, MEET);
+  assert.equal(page.els['sw-join-urltext'].textContent, MEET);
+  assert.equal(page.els['sw-join-urltext'].innerHTML, '');
+  assert.equal(page.els['sw-join-urltext'].href, '#'); // リンクにしない
   assert.equal(page.els['sw-join-cal'].href, cal);
   assert.equal(page.els['sw-join-mail'].hidden, true);
+});
+
+test('完了ページ：「参加URLをコピー」で参加URLを写し、文言を数秒「コピーしました」にしてから戻す', async () => {
+  const page = runThanks('?d=2026-12-15', () => ok({ url: MEET, calendar: calendarUrl('2026-12-15', MEET) }));
+  await page.done;
+  page.els['sw-join-copy'].listeners.click();
+  await flush();
+  assert.deepEqual(page.log.clip, [MEET]);
+  assert.equal(page.els['sw-join-copy'].textContent, 'コピーしました');
+  const [restore, ms] = page.log.timers.at(-1);
+  assert.ok(ms >= 1000 && ms <= 5000);
+  restore();
+  assert.equal(page.els['sw-join-copy'].textContent, '参加URLをコピー');
+  assert.equal(page.log.exec.length, 0);
+});
+
+test('完了ページ：navigator.clipboard が無い・断られたときは execCommand で写す。それも失敗したら URL の文字を選んだ状態にする', async () => {
+  for (const clipboard of ['none', 'reject']) {
+    const page = runThanks('?d=2026-12-15', () => ok({ url: MEET, calendar: calendarUrl('2026-12-15', MEET) }), { clipboard });
+    await page.done;
+    page.els['sw-join-copy'].listeners.click();
+    await flush();
+    assert.deepEqual(page.log.exec, [MEET], clipboard);
+    assert.equal(page.els['sw-join-copy'].textContent, 'コピーしました');
+    assert.equal(page.log.selected, null);
+  }
+  const page = runThanks('?d=2026-12-15', () => ok({ url: MEET, calendar: calendarUrl('2026-12-15', MEET) }), { clipboard: 'none', exec: false });
+  await page.done;
+  page.els['sw-join-copy'].listeners.click();
+  await flush();
+  assert.equal(page.els['sw-join-copy'].textContent, '参加URLをコピー');
+  assert.equal(page.log.selected, page.els['sw-join-urltext']);
 });
 
 test('完了ページ：d が無い・形が違う・実在しない・開催日でない・文字の混入なら、何も出さず関数も呼ばない', async () => {
@@ -127,7 +176,7 @@ test('完了ページ：参加URLが取れない（404・通信の失敗・形�
     assert.equal(page.els['sw-join-date'].textContent, '12/15(火) 12:00〜12:30');
     assert.equal(page.els['sw-join-links'].hidden, true);
     assert.equal(page.els['sw-join-mail'].hidden, false);
-    assert.equal(page.els['sw-join-url'].href, '#');
+    assert.equal(page.els['sw-join-urltext'].textContent, '');
   }
 });
 
@@ -135,6 +184,9 @@ test('完了ページの HTML：欄は最初は隠し、参加URLの値を持た
   assert.match(THANKS_HTML, /<div class="sw-join" id="sw-join" hidden>/);
   assert.match(THANKS_HTML, /id="sw-join-links" hidden/);
   assert.match(THANKS_HTML, /id="sw-join-mail" hidden>参加方法はメールでご案内します</);
+  assert.match(THANKS_HTML, /<p class="sw-join-urltext" id="sw-join-urltext"><\/p>/);
+  assert.match(THANKS_HTML, /<button type="button" class="sw-join-btn" id="sw-join-copy">参加URLをコピー<\/button>/);
+  assert.ok(!THANKS_HTML.includes('参加URLを開く'));
   assert.ok(!THANKS_HTML.includes('meet.google.com'));
   assert.ok(THANKS_HTML.includes('<meta name="robots" content="noindex, nofollow">'));
   assert.ok(THANKS_HTML.indexOf('seminar-weekly.js') < THANKS_HTML.indexOf('seminar-thanks.js'));
