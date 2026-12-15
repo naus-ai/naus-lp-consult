@@ -11,7 +11,8 @@
 .sp-desc .sw-detail-text { margin-top: 16px; }
 .sp-desc .sw-detail-sub { margin-top: 18px; font-size: 15px; }
 .sp-desc .sw-detail-list { font-size: 14.5px; }
-.sp-dot-list { list-style: none; padding-left: 1em; text-indent: -1em; }
+.sp-dot-list { list-style: none; padding-left: 0.79em; text-indent: -0.79em; }
+.sp-dot { color: var(--sv-orange); }
 .sp-card {
   margin: 32px 0 0; box-sizing: border-box; background: #fff; border-radius: 20px;
   box-shadow: 0 1px 0 rgba(16,27,45,.04), 0 12px 32px rgba(16,27,45,.08);
