@@ -75,6 +75,18 @@
     }
   }
 
+  // ---- 申込のモーダル(/crm/)は本文が長いので、開いたら先頭(サムネイル)から見せる ----
+  // 入力欄に移る前に内容を読めるよう、フォーカスはモーダル自体に置く(Tab で閉じるボタン・入力欄へ進める)
+  var overlay = document.getElementById('sv-overlay');
+  var longDialog = overlay && overlay.querySelector ? overlay.querySelector('.sv-dialog.sp-dialog') : null;
+  var longOpen = document.getElementById('sv-pop-open');
+  if (longDialog && longOpen) {
+    longOpen.addEventListener('click', function () {
+      longDialog.scrollTop = 0;
+      try { longDialog.focus({ preventScroll: true }); } catch (e) { longDialog.focus(); }
+    });
+  }
+
   // ---- 開催予定のカードのボタンから、申込のモーダルを開く ----
   var openBtn = document.getElementById('sv-pop-open');
   var triggers = document.querySelectorAll('[data-sw-open]');

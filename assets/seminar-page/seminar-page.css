@@ -28,3 +28,15 @@
   .sp-desc .sw-detail-list { font-size: 13.5px; }
   .sp-card { margin-top: 24px; }
 }
+
+/* /crm/ の申込モーダル(.sp-dialog)で、同じ本文を並べるときの分。/seminar/ には効かない */
+.sv-dialog.sp-dialog { max-width: 640px; background: #F7F8FA; }
+.sp-dialog .sp-thumb { margin-top: 30px; }
+@media (max-width: 600px) {
+  .sv-dialog.sp-dialog { padding: 16px; }
+  .sp-dialog .sp-thumb { margin-top: 40px; }
+  .sp-dialog .sp-card { padding: 20px 16px; }
+}
+@media (max-width: 374px) {
+  .sp-dialog .sp-name { font-size: 22px; }
+}

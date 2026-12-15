@@ -23,6 +23,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/assets/booking/booking.css">
 <link rel="stylesheet" href="/assets/seminar-video/seminar-video.css">
 <link rel="stylesheet" href="/assets/seminar-weekly/seminar-weekly.css">
+<link rel="stylesheet" href="/assets/seminar-page/seminar-page.css">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -398,7 +399,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <span class="sem-subhead-line" aria-hidden="true"></span>
       <span class="sem-subhead-en">UPCOMING</span>
     </div>
-    <div class="sem-card sw-card">
+    <a href="/seminar/" class="sem-card sw-card">
       <div class="sem-card-body">
         <div class="sem-card-top">
           <span class="sem-pill">受付中</span>
@@ -408,9 +409,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="sem-card-date">毎週 火・水・木 12:00〜12:30(30分)</p>
         <p class="sw-card-text">エンジニアではない担当者が、AIに指示して作った自社専用のCRMを、使いながらどう直していったかをご紹介します。内容は毎回同じですので、ご都合のよい日に1回ご参加ください。</p>
         <p class="sw-card-note">祝日と、年末年始(12/25〜1/4)はお休みです。</p>
-        <div class="sem-card-foot"><button type="button" class="sem-btn sw-btn" data-sw-open aria-haspopup="dialog">日程を選んで申し込む<span aria-hidden="true">→</span></button></div>
+        <div class="sem-card-foot"><span class="sem-btn sw-btn">日程を選んで申し込む<span aria-hidden="true">→</span></span></div>
       </div>
-    </div>
+    </a>
     <div class="sem-subhead">
       <h3 class="sem-subhead-title">開催したセミナー</h3>
       <span class="sem-subhead-line" aria-hidden="true"></span>
@@ -672,22 +673,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </aside>
   <button type="button" class="sv-tab" id="sv-tab" hidden>無料セミナー 毎週火水木</button>
   <div class="sv-overlay" id="sv-overlay" hidden>
-    <div class="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" tabindex="-1">
+    <div class="sv-dialog sp-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" tabindex="-1">
       <button type="button" class="sv-close" id="sv-close" aria-label="閉じる">×</button>
-      <h2 class="sv-title" id="sv-title">無料セミナーに申し込む</h2>
-      <div class="sw-detail">
-        <div class="sw-detail-head">
-          <img class="sw-detail-img" src="/assets/seminar-weekly/seminar-cover.webp" width="596" height="336" alt="セミナー資料の表紙。CRMの導入・見直しを考えている会社の方へ、Claude Codeだけで作った、自社専用の顧客管理ツール" loading="lazy" decoding="async">
-          <div class="sw-detail-intro">
-            <p class="sw-detail-name">CRM構築ご紹介セミナー</p>
-            <p class="sw-detail-catch">入れる項目も、必要ないことも、自分たちで決められる。自社専用のCRMの中身をご紹介します。</p>
-          </div>
-        </div>
-        <dl class="sw-detail-meta">
-          <div><dt>日時</dt><dd>毎週 火・水・木 12:00〜12:30(30分)</dd></div>
-          <div><dt>形式</dt><dd>オンライン・参加費無料</dd></div>
-        </dl>
-        <p class="sw-detail-text">CRMの導入・見直しを考えている会社の方へ。エンジニアではない担当者がClaude Codeに指示して作り、使いながら直してきたCRMです。作り方と直し方は、画面でお見せします。</p>
+      <img class="sp-thumb" src="/assets/seminar-page/seminar-thumb-main.webp" width="960" height="540" alt="AIエージェントで作る貴社専用の顧客管理ツール。費用を抑える、使いやすく育てる、データは自社で持つ" decoding="async">
+      <h2 class="sp-name"><span>顧客管理ツール</span><span>CRM構築ご紹介セミナー</span></h2>
+      <div class="sp-desc">
+        <p class="sp-catch">入れる項目も、必要ないことも、自分たちで決められる。<br>自社専用のCRMの中身をご紹介します。</p>
+        <p class="sw-detail-text"><strong>「毎年のID数×月額費用が積み上がっている…」</strong><br><strong>「項目を少し変えたいだけなのに、専門知識が必要で進まない」</strong><br><strong>「現場の運用に合わず、結局スプレッドシートと二重管理になっている」</strong></p>
+        <p class="sw-detail-text">CRMを導入・運用している多くの企業で、こうした課題が起きています。<br>機能が多すぎるがゆえに自社に合わせる手間がかかり、使わない機能の費用まで払い続けてしまうケースは少なくありません。</p>
+        <p class="sw-detail-text">「では、自社の形に合わせて自分たちで作ったらどうなるのか？」</p>
+        <p class="sw-detail-text">本セミナーでは、非エンジニアがAIを活用して「ほぼ1日」でベースを形にし、現在インバウンドからアウトバウンドまで営業活動のすべてを回している自社製CRMの「実物画面」をそのままお見せします。</p>
+        <p class="sw-detail-text">作り方の裏側や気になるセキュリティ対策、他社CRMとの3年間の実質コスト比較まで、30分でお届けします。</p>
         <p class="sw-detail-sub">お話しすること</p>
         <ol class="sw-detail-list">
           <li>なぜ自分たちでCRMを作ったか</li>
@@ -697,49 +693,63 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <li>大手のCRMとの違い・費用</li>
           <li>これからの進め方</li>
         </ol>
+        <p class="sw-detail-sub">こんな方におすすめです</p>
+        <ul class="sw-detail-list sp-dot-list">
+          <li><span class="sp-dot">・</span> CRMの選定中、または現在契約しているCRMの更新・見直しを検討している方</li>
+          <li><span class="sp-dot">・</span> 情報システム部門、営業企画部門、DX推進担当の方</li>
+          <li><span class="sp-dot">・</span> 営業ツールのコスト削減と、現場の入力・管理定着を両立させたい経営者・役員の方</li>
+          <li><span class="sp-dot">・</span> パッケージ製品の仕様に自社の業務を合わせることに限界を感じている方</li>
+        </ul>
+        <dl class="sw-detail-meta">
+          <div><dt>日時</dt><dd>毎週 火・水・木 12:00〜12:30(30分)</dd></div>
+          <div><dt>形式</dt><dd>オンライン・参加費無料</dd></div>
+        </dl>
       </div>
-      <form name="seminar-weekly" method="POST" action="/api/form" data-netlify="true" netlify-honeypot="bot-field" class="sv-form">
-        <input type="hidden" name="form-name" value="seminar-weekly">
-        <input type="hidden" name="via" value="">
-        <input type="hidden" name="utm_source" value="">
-        <input type="hidden" name="utm_medium" value="">
-        <input type="hidden" name="utm_campaign" value="">
-        <input type="hidden" name="utm_content" value="">
-        <input type="hidden" name="utm_term" value="">
-        <input type="hidden" name="landing_page" value="">
-        <input type="hidden" name="referrer_host" value="">
-        <input type="hidden" name="doc_code" value="">
-        <p class="sv-hp"><label>この欄は空欄のままにしてください: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-        <div>
-          <label for="sw-date" class="sv-label">参加希望日<span class="sv-req">必須</span></label>
-          <select id="sw-date" name="seminar_date" required class="sv-field" aria-describedby="sw-date-help">
-            <option value="">日程を選んでください</option>
-          </select>
-          <p class="sw-help" id="sw-date-help"></p>
-        </div>
-        <div>
-          <label for="sw-office" class="sv-label">会社名<span class="sv-req">必須</span></label>
-          <input id="sw-office" name="office" type="text" required autocomplete="organization" class="sv-field">
-        </div>
-        <div>
-          <label for="sw-name" class="sv-label">氏名<span class="sv-req">必須</span></label>
-          <input id="sw-name" name="name" type="text" required autocomplete="name" class="sv-field">
-        </div>
-        <div>
-          <label for="sw-email" class="sv-label">メールアドレス<span class="sv-req">必須</span></label>
-          <input id="sw-email" name="email" type="email" required autocomplete="email" class="sv-field">
-        </div>
-        <div>
-          <label for="sw-tel" class="sv-label">電話番号<span class="sv-req">必須</span></label>
-          <input id="sw-tel" name="tel" type="tel" required autocomplete="tel" class="sv-field">
-        </div>
-        <div>
-          <label for="sw-message" class="sv-label">自由記述<span class="sw-opt">任意</span></label>
-          <textarea id="sw-message" name="message" maxlength="5000" rows="3" class="sv-field"></textarea>
-        </div>
-        <button type="submit" class="sv-submit">この内容で申し込む</button>
-        <p class="sv-privacy">ご入力いただいた個人情報は、セミナーのご案内と、本サービスに関するご連絡のためにのみ利用します。詳細は<a href="https://www.naus.co.jp/2" target="_blank" rel="noopener">プライバシーポリシー</a>をご確認ください。</p>
-      </form>
+      <div class="sp-card">
+        <h3 class="sv-title" id="sv-title">無料セミナーに申し込む</h3>
+        <form name="seminar-weekly" method="POST" action="/api/form" data-netlify="true" netlify-honeypot="bot-field" class="sv-form">
+          <input type="hidden" name="form-name" value="seminar-weekly">
+          <input type="hidden" name="via" value="">
+          <input type="hidden" name="utm_source" value="">
+          <input type="hidden" name="utm_medium" value="">
+          <input type="hidden" name="utm_campaign" value="">
+          <input type="hidden" name="utm_content" value="">
+          <input type="hidden" name="utm_term" value="">
+          <input type="hidden" name="landing_page" value="">
+          <input type="hidden" name="referrer_host" value="">
+          <input type="hidden" name="doc_code" value="">
+          <p class="sv-hp"><label>この欄は空欄のままにしてください: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+          <div>
+            <label for="sw-date" class="sv-label">参加希望日<span class="sv-req">必須</span></label>
+            <select id="sw-date" name="seminar_date" required class="sv-field" aria-describedby="sw-date-help">
+              <option value="">日程を選んでください</option>
+            </select>
+            <p class="sw-help" id="sw-date-help"></p>
+          </div>
+          <div>
+            <label for="sw-office" class="sv-label">会社名<span class="sv-req">必須</span></label>
+            <input id="sw-office" name="office" type="text" required autocomplete="organization" class="sv-field">
+          </div>
+          <div>
+            <label for="sw-name" class="sv-label">氏名<span class="sv-req">必須</span></label>
+            <input id="sw-name" name="name" type="text" required autocomplete="name" class="sv-field">
+          </div>
+          <div>
+            <label for="sw-email" class="sv-label">メールアドレス<span class="sv-req">必須</span></label>
+            <input id="sw-email" name="email" type="email" required autocomplete="email" class="sv-field">
+          </div>
+          <div>
+            <label for="sw-tel" class="sv-label">電話番号<span class="sv-req">必須</span></label>
+            <input id="sw-tel" name="tel" type="tel" required autocomplete="tel" class="sv-field">
+          </div>
+          <div>
+            <label for="sw-message" class="sv-label">自由記述<span class="sw-opt">任意</span></label>
+            <textarea id="sw-message" name="message" maxlength="5000" rows="3" class="sv-field"></textarea>
+          </div>
+          <button type="submit" class="sv-submit">この内容で申し込む</button>
+          <p class="sv-privacy">ご入力いただいた個人情報は、セミナーのご案内と、本サービスに関するご連絡のためにのみ利用します。詳細は<a href="https://www.naus.co.jp/2" target="_blank" rel="noopener">プライバシーポリシー</a>をご確認ください。</p>
+        </form>
+      </div>
     </div>
   </div>
 </div>
