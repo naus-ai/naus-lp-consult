@@ -1,9 +1,9 @@
 /* 毎週セミナーの申込ページ(/seminar/)。入力欄・ボタン・詳細の見た目は seminar-video.css と seminar-weekly.css を使い、ここにはページとして並べる分だけ置く */
 .sp-main { background: #F7F8FA; padding: 40px 20px 64px; }
 .sp-wrap { max-width: 640px; margin: 0 auto; color: var(--sv-text); }
-.sp-thumb { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--sv-line); }
+.sp-thumb { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; background: #fff; }
 .sp-name { margin: 28px 0 0; font-family: var(--sv-head-font); font-size: clamp(24px,5.5vw,31px); font-weight: 700; line-height: 1.5; color: var(--sv-orange-hover); }
-.sp-name span { display: inline-block; }
+.sp-name span { display: block; }
 .sp-desc { margin: 12px 0 0; }
 .sp-catch { margin: 0; font-family: var(--sv-head-font); font-size: 16px; font-weight: 700; line-height: 1.7; color: var(--sv-orange-hover); }
 .sp-desc .sw-detail-meta { margin-top: 16px; background: #fff; }
