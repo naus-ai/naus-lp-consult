@@ -2,7 +2,8 @@
 .sp-main { background: #F7F8FA; padding: 40px 20px 64px; }
 .sp-wrap { max-width: 640px; margin: 0 auto; color: var(--sv-text); }
 .sp-thumb { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--sv-line); }
-.sp-name { margin: 28px 0 0; font-family: var(--sv-head-font); font-size: clamp(22px,5vw,28px); font-weight: 700; line-height: 1.5; color: var(--sv-orange-hover); }
+.sp-name { margin: 28px 0 0; font-family: var(--sv-head-font); font-size: clamp(24px,5.5vw,31px); font-weight: 700; line-height: 1.5; color: var(--sv-orange-hover); }
+.sp-name span { display: inline-block; }
 .sp-desc { margin: 12px 0 0; }
 .sp-catch { margin: 0; font-family: var(--sv-head-font); font-size: 16px; font-weight: 700; line-height: 1.7; color: var(--sv-orange-hover); }
 .sp-desc .sw-detail-meta { margin-top: 16px; background: #fff; }
@@ -10,7 +11,7 @@
 .sp-desc .sw-detail-text { margin-top: 16px; }
 .sp-desc .sw-detail-sub { margin-top: 18px; font-size: 15px; }
 .sp-desc .sw-detail-list { font-size: 14.5px; }
-.sp-dot-list { list-style-type: "・"; }
+.sp-dot-list { list-style: none; padding-left: 1em; text-indent: -1em; }
 .sp-card {
   margin: 32px 0 0; box-sizing: border-box; background: #fff; border-radius: 20px;
   box-shadow: 0 1px 0 rgba(16,27,45,.04), 0 12px 32px rgba(16,27,45,.08);
