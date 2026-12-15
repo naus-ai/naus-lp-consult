@@ -1,0 +1,42 @@
+/* 毎週セミナーの申込ページ(/seminar/)。入力欄・ボタン・詳細の見た目は seminar-video.css と seminar-weekly.css を使い、ここにはページとして並べる分だけ置く */
+.sp-main { background: #F7F8FA; padding: 40px 20px 64px; }
+.sp-wrap { max-width: 640px; margin: 0 auto; color: var(--sv-text); }
+.sp-thumb { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; background: #fff; }
+.sp-name { margin: 28px 0 0; font-family: var(--sv-head-font); font-size: clamp(24px,5.5vw,31px); font-weight: 700; line-height: 1.5; color: var(--sv-orange-hover); }
+.sp-name span { display: block; }
+.sp-desc { margin: 12px 0 0; }
+.sp-catch { margin: 0; font-family: var(--sv-head-font); font-size: 16px; font-weight: 700; line-height: 1.7; color: var(--sv-orange-hover); }
+.sp-desc .sw-detail-meta { margin-top: 16px; background: #fff; }
+.sp-desc .sw-detail-meta div, .sp-desc .sw-detail-text { font-size: 15px; }
+.sp-desc .sw-detail-text { margin-top: 16px; }
+.sp-desc .sw-detail-sub { margin-top: 18px; font-size: 15px; }
+.sp-desc .sw-detail-list { font-size: 14.5px; }
+.sp-dot-list { list-style: none; padding-left: 0.79em; text-indent: -0.79em; }
+.sp-dot { color: var(--sv-orange); }
+.sp-card {
+  margin: 32px 0 0; box-sizing: border-box; background: #fff; border-radius: 20px;
+  box-shadow: 0 1px 0 rgba(16,27,45,.04), 0 12px 32px rgba(16,27,45,.08);
+  padding: clamp(22px,5vw,34px); text-align: left;
+}
+.sp-card .sv-title { padding-right: 0; }
+@media (max-width: 600px) {
+  .sp-main { padding: 20px 12px 40px; }
+  .sp-name { margin-top: 20px; }
+  .sp-catch { font-size: 15px; }
+  .sp-desc .sw-detail-meta div, .sp-desc .sw-detail-text { font-size: 14px; }
+  .sp-desc .sw-detail-sub { font-size: 14px; }
+  .sp-desc .sw-detail-list { font-size: 13.5px; }
+  .sp-card { margin-top: 24px; }
+}
+
+/* /crm/ の申込モーダル(.sp-dialog)で、同じ本文を並べるときの分。/seminar/ には効かない */
+.sv-dialog.sp-dialog { max-width: 640px; background: #F7F8FA; }
+.sp-dialog .sp-thumb { margin-top: 30px; }
+@media (max-width: 600px) {
+  .sv-dialog.sp-dialog { padding: 16px; }
+  .sp-dialog .sp-thumb { margin-top: 40px; }
+  .sp-dialog .sp-card { padding: 20px 16px; }
+}
+@media (max-width: 374px) {
+  .sp-dialog .sp-name { font-size: 22px; }
+}
