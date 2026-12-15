@@ -667,7 +667,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="sv" data-theme="crm">
   <aside class="sv-pop" id="sv-pop" aria-label="無料セミナーのご案内" data-store-key="naus_sw_pop" data-avoid="#fbar" data-menu-toggle="#menu-btn" data-contact="#contact" hidden>
     <button type="button" class="sv-pop-close" id="sv-pop-close" aria-label="閉じる">×</button>
-    <p class="sv-pop-title"><strong><span>AIで作ったCRM、</span><span>中身が気になりませんか?</span></strong><br><span class="sv-pop-sub"><span>毎週 火・水・木 12:00〜12:30、オンラインで無料セミナーを開いています。</span><span>AIで作った自社専用のCRMを、使いながらどう直していったかをご紹介します。</span><span>内容は毎回同じです。ご都合のよい日を1つお選びください。</span></span></p>
+    <p class="sv-pop-title"><strong><span>AIで作ったCRM、</span><span>中身が気になりませんか?</span></strong><br><span class="sv-pop-sub"><span>毎週 火・水・木 12:00〜12:30、オンラインで無料セミナーを開いています。</span><span>AIで作った自社専用のCRMを、使いながらどう直していったかをご紹介します。</span><span>ご都合のよい日を1つお選びください。</span></span></p>
     <button type="button" class="sv-pop-btn" id="sv-pop-open" aria-haspopup="dialog">日程を選んで申し込む</button>
   </aside>
   <button type="button" class="sv-tab" id="sv-tab" hidden>無料セミナー 毎週火水木</button>
@@ -675,6 +675,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-title" tabindex="-1">
       <button type="button" class="sv-close" id="sv-close" aria-label="閉じる">×</button>
       <h2 class="sv-title" id="sv-title">無料セミナーに申し込む</h2>
+      <div class="sw-detail">
+        <div class="sw-detail-head">
+          <img class="sw-detail-img" src="/assets/seminar-weekly/seminar-cover.webp" width="596" height="336" alt="セミナー資料の表紙。CRMの導入・見直しを考えている会社の方へ、Claude Codeだけで作った、自社専用の顧客管理ツール" loading="lazy" decoding="async">
+          <div class="sw-detail-intro">
+            <p class="sw-detail-name">CRM構築ご紹介セミナー</p>
+            <p class="sw-detail-catch">入れる項目も、必要ないことも、自分たちで決められる。自社専用のCRMの中身をご紹介します。</p>
+          </div>
+        </div>
+        <dl class="sw-detail-meta">
+          <div><dt>日時</dt><dd>毎週 火・水・木 12:00〜12:30(30分)</dd></div>
+          <div><dt>形式</dt><dd>オンライン・参加費無料</dd></div>
+        </dl>
+        <p class="sw-detail-text">CRMの導入・見直しを考えている会社の方へ。エンジニアではない担当者がClaude Codeに指示して作り、使いながら直してきたCRMです。作り方と直し方は、画面でお見せします。</p>
+        <p class="sw-detail-sub">お話しすること</p>
+        <ol class="sw-detail-list">
+          <li>なぜ自分たちでCRMを作ったか</li>
+          <li>Claude Codeとは</li>
+          <li>安全性について(データの持ち主は貴社のみ)</li>
+          <li>作り方と直し方(画面でお見せします)</li>
+          <li>大手のCRMとの違い・費用</li>
+          <li>これからの進め方</li>
+        </ol>
+      </div>
       <form name="seminar-weekly" method="POST" action="/api/form" data-netlify="true" netlify-honeypot="bot-field" class="sv-form">
         <input type="hidden" name="form-name" value="seminar-weekly">
         <input type="hidden" name="via" value="">
@@ -692,7 +715,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <select id="sw-date" name="seminar_date" required class="sv-field" aria-describedby="sw-date-help">
             <option value="">日程を選んでください</option>
           </select>
-          <p class="sw-help" id="sw-date-help">内容は毎回同じです。ご参加はいずれか1回でお願いします。選べるのは開催日だけです(祝日・年末年始を除きます)。</p>
+          <p class="sw-help" id="sw-date-help"></p>
         </div>
         <div>
           <label for="sw-office" class="sv-label">会社名<span class="sv-req">必須</span></label>

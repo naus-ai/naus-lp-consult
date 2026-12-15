@@ -44,3 +44,28 @@ textarea.sv-field { resize: vertical; min-height: 84px; line-height: 1.6; }
 .sw-join-urltext { margin: 0; max-width: 100%; font-size: 15px; line-height: 1.6; color: #1E2A4A; word-break: break-all; -webkit-user-select: text; user-select: text; }
 .sw-join-btn { border: 0; cursor: pointer; font-family: inherit; }
 .sw-join-mail { margin: 0; font-size: 15px; line-height: 1.8; color: #4A5468; }
+
+/* ---- 申込モーダルの、参加希望日より上のセミナー詳細 ---- */
+.sw-detail { margin: 0 0 20px; padding: 0 0 18px; border-bottom: 1px solid var(--sv-line); }
+.sw-detail-head { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 14px; align-items: center; }
+.sw-detail-img { display: block; width: 100%; height: auto; aspect-ratio: 596 / 336; border-radius: 8px; box-shadow: 0 0 0 1px var(--sv-line); }
+.sw-detail-intro { min-width: 0; }
+.sw-detail-name { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: var(--sv-orange-hover); }
+.sw-detail-catch { margin: 0; font-family: var(--sv-head-font); font-size: 15px; font-weight: 700; line-height: 1.6; color: var(--sv-navy); }
+.sw-detail-meta { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--sv-soft); display: flex; flex-direction: column; gap: 4px; }
+.sw-detail-meta div { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.6; }
+.sw-detail-meta dt { flex: none; font-weight: 700; color: var(--sv-navy); }
+.sw-detail-meta dd { margin: 0; color: var(--sv-text); }
+.sw-detail-text { margin: 12px 0 0; font-size: 13.5px; line-height: 1.8; color: var(--sv-text); }
+.sw-detail-sub { margin: 12px 0 4px; font-size: 13px; font-weight: 700; color: var(--sv-navy); }
+.sw-detail-list { margin: 0; padding: 0 0 0 1.4em; font-size: 13px; line-height: 1.75; color: var(--sv-text); }
+.sw-detail-list li::marker { color: var(--sv-orange); font-weight: 700; }
+@media (max-width: 600px) {
+  .sw-detail { margin-bottom: 16px; padding-bottom: 14px; }
+  .sw-detail-head { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .sw-detail-name { font-size: 11.5px; margin-bottom: 2px; }
+  .sw-detail-catch { font-size: 13px; line-height: 1.5; letter-spacing: 0; }
+  .sw-detail-meta { margin-top: 12px; padding: 8px 12px; }
+  .sw-detail-meta div, .sw-detail-text { font-size: 13px; }
+  .sw-detail-list { font-size: 12.5px; line-height: 1.7; }
+}
