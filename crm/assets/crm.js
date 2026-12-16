@@ -67,15 +67,24 @@
   var price = document.getElementById('sim-price');
   function fmt(n) { return Math.round(n).toLocaleString('ja-JP'); }
   function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
+  // 見直し後の年額(万円)
+  function afterCost(s) { return 21; }
+  function setBar(id, ratio) { var el = document.getElementById(id); if (el) el.style.width = Math.max(2, Math.min(100, ratio * 100)) + '%'; }
   function calc() {
     if (!seats || !price) return;
     var s = +seats.value, p = +price.value;
     var nowY = s * p * 12 / 10000;
-    var save = Math.max(0, nowY - 21);
+    var after = afterCost(s);
+    var save = Math.max(0, nowY - after);
+    var top = Math.max(nowY, after);
     setText('sim-seats-v', String(s));
     setText('sim-price-v', p.toLocaleString('ja-JP'));
     setText('sim-now', fmt(nowY));
+    setText('sim-after', String(after));
     setText('sim-save', fmt(save));
+    setText('sim-save-m', fmt(save / 12));
+    setBar('sim-now-bar', nowY / top);
+    setBar('sim-after-bar', after / top);
   }
   if (seats) seats.addEventListener('input', calc);
   if (price) price.addEventListener('input', calc);
