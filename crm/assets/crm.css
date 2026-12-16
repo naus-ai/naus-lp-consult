@@ -606,3 +606,80 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
   .sp-try.is-pulse { animation: tryPulse 1s ease-in-out 3; }
 }
 @keyframes tryPulse { 0%, 70%, 100% { transform: scale(1); } 35% { transform: scale(1.4); } }
+
+/* ===== デザイン案B: 濃紺のセクションを要所に挟む、コントラスト強めの見た目 ===== */
+:root {
+  --fs-h2: 36px;
+  --radius: 8px;
+  --card-pad: 32px;
+  --sec-y: 128px;
+  --shadow: none;
+}
+.sec-head { align-items: flex-start; text-align: left; gap: var(--sp-16); margin-bottom: var(--sp-64); }
+.label { display: inline-flex; align-items: center; gap: 12px; }
+.label::before { content: ""; width: 24px; height: 2px; background: currentColor; }
+.h2 { line-height: 1.45; letter-spacing: 0.02em; }
+.card, .pain-card, .sim, .contact-panel { box-shadow: none; border-color: var(--line-strong); }
+.btn-primary, .btn-secondary, .gnav-btn, .sp-nav-btn, .submit-btn { border-radius: 8px; }
+.btn-primary, .submit-btn { box-shadow: none; }
+
+/* ヒーロー: 濃紺 */
+.hero { background: var(--navy-800); padding: var(--sp-128) 0; }
+.hero-h1 { color: #fff; }
+.hero-h1 .accent { color: #fff; background: linear-gradient(transparent 66%, rgba(157,181,214,0.45) 66%); }
+.hero-lead { color: var(--navy-100); }
+.hero .btn-secondary { color: #fff; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.7); }
+.hero .btn-secondary:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.hero .il-card { background: #1E3560; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), 0 24px 48px rgba(0,0,0,0.25); }
+.hero .il-bubble { box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+
+/* 声の帯: 罫線で区切る */
+.voice-list { gap: 0; }
+.voice { padding: 0 var(--sp-32) 0 calc(36px + var(--sp-32)); border-left: 1px solid var(--line-strong); }
+.voice:first-child { border-left: 0; padding-left: 36px; }
+.voice .voice-q { left: var(--sp-32); color: var(--navy-600); }
+.voice:first-child .voice-q { left: 0; }
+
+/* PROBLEM・SOLUTION・STRENGTH・PLAN: 上辺に太い線 */
+.pain-card, .sol-card, .opt-card, .plan-card, .plan-inc { border-top: 3px solid var(--navy-800); }
+.opt-card.is-key { border: 2px solid var(--navy-800); border-top-width: 6px; }
+.pain-bridge { align-items: flex-start; text-align: left; }
+.sol-subhead { text-align: left; }
+.sol-n, .num-dot { font-size: 24px; }
+.sol-card-ic, .sol-ai, .plan-inc-item, .sim-guide, .il-blk.is-slot { border-radius: 4px; }
+
+/* 費用の試算: 濃紺のセクション */
+#cost { background: var(--navy-800); }
+#cost .label { color: var(--navy-300); }
+#cost .h2 { color: #fff; }
+#cost .lead { color: var(--navy-100); }
+#cost .sim { border: 0; }
+.sim-row-v { font-size: 48px; }
+
+/* FLOW: 数字を大きく */
+.flow-n { width: 56px; height: 56px; border-radius: 8px; font-size: 22px; }
+.flow-step::before { top: 27px; left: 64px; height: 2px; background: var(--navy-800); }
+
+/* FAQ・会社概要 */
+.faq-list { border-top: 2px solid var(--navy-800); }
+.company { border-top: 3px solid var(--navy-800); }
+
+@media (max-width: 960px) {
+  .voice, .voice:first-child { padding: 0 0 0 36px; border-left: 0; }
+  .voice .voice-q, .voice:first-child .voice-q { left: 0; }
+  .flow-step { grid-template-columns: 56px minmax(0, 1fr); }
+  .flow-step::before { top: 64px; left: 27px; width: 2px; height: auto; }
+  .flow-body { padding-top: 12px; }
+}
+@media (max-width: 600px) {
+  :root { --fs-h2: 26px; --sec-y: 64px; --card-pad: 24px; }
+  .sec-head { margin-bottom: var(--sp-32); }
+  .hero { padding: var(--sp-48) 0 var(--sp-64); }
+  .hero-h1 { font-size: min(32px, calc((100vw - 48px) / 12.6)); }
+  .voice, .voice:first-child { padding-left: 32px; }
+  .sim-row-v { font-size: 32px; }
+  .flow-n { width: 48px; height: 48px; font-size: 18px; }
+  .flow-step { grid-template-columns: 48px minmax(0, 1fr); }
+  .flow-step::before { top: 56px; left: 23px; }
+  .flow-body { padding-top: 8px; }
+}
