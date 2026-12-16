@@ -601,8 +601,7 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .hero-lead { color: var(--navy-100); }
 .hero .btn-secondary { color: #fff; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.7); }
 .hero .btn-secondary:hover { background: rgba(255,255,255,0.08); color: #fff; }
-.hero .il-card { background: #1E3560; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), 0 24px 48px rgba(0,0,0,0.25); }
-.hero .il-bubble { box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+.hv-img { border-radius: 8px; box-shadow: 0 0 0 1px rgba(255,255,255,0.24); }
 
 /* 声の帯: 罫線で区切る */
 .voice-list { gap: 0; }
@@ -647,6 +646,7 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
   .sec-head { margin-bottom: var(--sp-32); }
   .hero { padding: var(--sp-48) 0 var(--sp-64); }
   .hero-h1 { font-size: min(32px, calc((100vw - 48px) / 12.6)); }
+  .hv-img { border-radius: 8px; }
   .voice, .voice:first-child { padding-left: 32px; }
   .sim-row-v { font-size: 32px; }
   .flow-n { width: 48px; height: 48px; font-size: 18px; }
