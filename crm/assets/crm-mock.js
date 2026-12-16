@@ -21,17 +21,15 @@
     a.addEventListener('click', function (e) {
       if (!mockSec) return;
       e.preventDefault();
-      hideTip();
+      tipSave();
       var svBand = document.getElementById('sv-band');
       var top = mockSec.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0) - (svBand && !svBand.hidden ? svBand.offsetHeight : 0);
       window.scrollTo({ top: top, behavior: reduce ? 'instant' : 'smooth' });
     });
   });
 
-  // メニューの「構築体験」から出す吹き出し。同じ訪問中は一度消したら出さない
-  var tip = document.getElementById('try-tip');
+  // 開いた直後の案内(暗転・スマホの「体験」ボタンの拡大)。同じ訪問中は1回だけ
   var TIP_KEY = 'naus_crm_try_tip';
-  var tipTimer = null, tipOpen = false;
   function tipDone() { try { return window.sessionStorage.getItem(TIP_KEY) === '1'; } catch (err) { return false; } }
   function tipSave() { try { window.sessionStorage.setItem(TIP_KEY, '1'); } catch (err) {} }
   function tipTarget() {
@@ -39,36 +37,7 @@
     for (var i = 0; i < list.length; i++) { if (list[i].offsetParent) return list[i]; }
     return null;
   }
-  function placeTip() {
-    var t = tipTarget();
-    if (!tip || !t || !head) return false;
-    var hr = head.getBoundingClientRect(), tr = t.getBoundingClientRect();
-    var cx = tr.left + tr.width / 2 - hr.left, w = tip.offsetWidth;
-    var left = Math.max(8, Math.min(cx - w / 2, hr.width - w - 8));
-    tip.style.left = left + 'px';
-    tip.style.setProperty('--tip-arrow', (cx - left) + 'px');
-    return true;
-  }
   function mockReached() { return !!mockSec && mockSec.getBoundingClientRect().top < window.innerHeight * 0.8; }
-  function hideTip() {
-    if (!tip) return;
-    tipSave();
-    if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
-    if (!tipOpen) return;
-    tipOpen = false;
-    tip.classList.remove('is-show');
-    setTimeout(function () { tip.hidden = true; }, 400);
-  }
-  function showTip() {
-    if (!tip || tipDone()) return;
-    if (mockReached()) { tipSave(); return; }
-    tip.hidden = false;
-    if (!placeTip()) { tip.hidden = true; return; }
-    tipOpen = true;
-    tipSave();
-    requestAnimationFrame(function () { requestAnimationFrame(function () { tip.classList.add('is-show'); }); });
-    tipTimer = setTimeout(hideTip, 8000);
-  }
 
   // 開いた直後だけ、ページを薄暗くして「構築体験」の項目を浮かび上がらせる
   var openedWithHash = !!window.location.hash;
@@ -129,19 +98,14 @@
     dimTimers.push(setTimeout(function () { hideDim(false); }, 2600));
   }
   function showIntro() {
-    if (!tip || tipDone()) return;
+    if (tipDone()) return;
+    tipSave();
     if (!mockReached()) showDim();
-    showTip();
   }
-  if (tip) {
-    tip.querySelector('.try-tip-x').addEventListener('click', hideTip);
-    var menuBtn = document.getElementById('menu-btn');
-    if (menuBtn) menuBtn.addEventListener('click', hideTip);
-    window.addEventListener('scroll', function () { if (tipOpen && mockReached()) hideTip(); }, { passive: true });
-    window.addEventListener('resize', function () { if (tipOpen) placeTip(); });
-    window.addEventListener('resize', function () { hideDim(true); });
-    if (!tipDone()) setTimeout(showIntro, 1000);
-  }
+  var menuBtn = document.getElementById('menu-btn');
+  if (menuBtn) menuBtn.addEventListener('click', tipSave);
+  window.addEventListener('resize', function () { hideDim(true); });
+  if (!tipDone()) setTimeout(showIntro, 1000);
   var urlEl = root.querySelector('.mk-url-t');
   var URLS = { list: 'list', weekly: 'weekly', follow: 'follow-up', rep: 'members', notice: 'notices' };
 
