@@ -109,7 +109,8 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .voice { position: relative; margin: 0; padding-left: 36px; }
 .voice-q { position: absolute; left: 0; top: 2px; color: var(--navy-300); }
 .voice-text { margin: 0; font-size: 15px; line-height: 1.8; color: var(--ink-900); }
-.voice-who { margin-top: var(--sp-8); font-size: var(--fs-note); line-height: 1.6; color: var(--ink-500); }
+.voice-who { display: flex; align-items: center; gap: var(--sp-8); margin-top: var(--sp-8); font-size: var(--fs-note); line-height: 1.6; color: var(--ink-500); }
+.voice-person { flex-shrink: 0; color: var(--navy-600); }
 
 /* ===== 3. PROBLEM ===== */
 .pain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-16); }
@@ -211,8 +212,8 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 
 /* ===== 9. FLOW ===== */
 .flow-line { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-24); }
-.flow-step { position: relative; display: flex; flex-direction: column; gap: var(--sp-16); }
-.flow-step::before { content: ""; position: absolute; top: 23px; left: 56px; right: calc(-1 * var(--sp-24)); height: 2px; background: var(--navy-100); }
+.flow-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-16); text-align: center; }
+.flow-step::before { content: ""; position: absolute; top: 23px; left: calc(50% + 32px); right: calc(-50% - var(--sp-24) + 32px); height: 2px; background: var(--navy-100); }
 .flow-step:last-child::before { display: none; }
 .flow-n { position: relative; z-index: 1; width: 48px; height: 48px; border-radius: 50%; background: var(--navy-800); color: #fff; font-family: var(--font-latin); font-size: 18px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 .flow-body { display: flex; flex-direction: column; gap: var(--sp-8); }
@@ -238,15 +239,8 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .faq-a .faq-mark { color: var(--ink-300); line-height: var(--lh-body); }
 .faq-a p { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-700); }
 
-/* ===== 12. 会社概要 ===== */
-.company-wrap { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter); }
-.company { margin: 0; padding: var(--sp-8) var(--sp-32); }
-.company-row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--sp-16); padding: var(--sp-16) 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.8; }
-.company-row:last-child { border-bottom: 0; }
-.company-k { margin: 0; font-weight: 700; color: var(--ink-900); }
-.company-v { margin: 0; color: var(--ink-700); }
 
-/* ===== 13. CONTACT ===== */
+/* ===== 12. CONTACT ===== */
 .contact-wrap { max-width: 880px; margin: 0 auto; padding: 0 var(--gutter); }
 .contact-lead { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-500); margin: 0; }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; }
@@ -275,13 +269,13 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .privacy { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-500); text-align: center; }
 .privacy a { color: var(--navy-600); }
 
-/* ===== 14. 下部固定バー ===== */
+/* ===== 13. 下部固定バー ===== */
 .fbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: rgba(255,255,255,0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); transition: transform 250ms var(--ease), opacity 250ms var(--ease); transform: translateY(100%); opacity: 0; pointer-events: none; }
 .fbar.is-show { transform: translateY(0); opacity: 1; pointer-events: auto; }
 .fbar-inner { max-width: 760px; margin: 0 auto; padding: 12px var(--gutter); display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-16); }
 .fbar-inner .btn-primary, .fbar-inner .btn-secondary { min-height: 48px; font-size: 15px; padding: 0 var(--sp-16); }
 
-/* ===== 15. フッター ===== */
+/* ===== 14. フッター ===== */
 .site-footer { background: var(--navy-900); padding-bottom: 80px; color: rgba(255,255,255,0.7); }
 .footer-inner { max-width: 1080px; margin: 0 auto; padding: 40px var(--gutter) 32px; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-24); flex-wrap: wrap; }
 .footer-brand { display: flex; align-items: baseline; gap: 12px; }
@@ -328,10 +322,9 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
   .sim { grid-template-columns: minmax(0, 1fr); gap: var(--sp-32); padding: var(--sp-32); }
   .opt-card { grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
   .flow-line { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .flow-step { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--sp-16); padding-bottom: var(--sp-32); }
+  .flow-step { gap: var(--sp-8); padding-bottom: var(--sp-64); }
   .flow-step:last-child { padding-bottom: 0; }
-  .flow-step::before { top: 56px; bottom: 8px; left: 23px; right: auto; width: 2px; height: auto; }
-  .flow-body { padding-top: 8px; }
+  .flow-step::before { top: auto; bottom: var(--sp-16); left: 50%; right: auto; width: 2px; height: var(--sp-32); transform: translateX(-50%); }
   .voice-list { display: flex; gap: var(--sp-16); overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) var(--sp-8); scroll-padding: 0 var(--gutter); -webkit-overflow-scrolling: touch; }
   .voice { flex: 0 0 min(80%, 360px); scroll-snap-align: start; }
 }
@@ -398,8 +391,6 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
   .faq-q { gap: 12px; padding: var(--sp-16) 40px var(--sp-16) 2px; }
   .faq-a { gap: 12px; padding: 0 var(--sp-16) var(--sp-16) 2px; }
 
-  .company { padding: 0 var(--sp-24); }
-  .company-row { grid-template-columns: 80px minmax(0, 1fr); gap: 12px; font-size: 14px; line-height: 1.7; }
 
   .tab { font-size: 14px; padding: 12px 8px; }
   .contact-panel { padding: var(--sp-32) var(--sp-16); }
