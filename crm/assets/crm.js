@@ -67,8 +67,8 @@
   var price = document.getElementById('sim-price');
   function fmt(n) { return Math.round(n).toLocaleString('ja-JP'); }
   function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
-  // 見直し後の年額(万円)
-  function afterCost(s) { return 21; }
+  // 見直し後の年額(万円)。人数に応じて切り替える
+  function afterCost(s) { return s <= 15 ? 10 : (s <= 50 ? 25 : 32); }
   function setBar(id, ratio) { var el = document.getElementById(id); if (el) el.style.width = Math.max(2, Math.min(100, ratio * 100)) + '%'; }
   function calc() {
     if (!seats || !price) return;
