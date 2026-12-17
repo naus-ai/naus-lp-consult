@@ -15,9 +15,10 @@
       .ring { transform-box: view-box; transform-origin: 234px 300px; opacity: 0; animation: ring 3s ease-out 0.2s infinite; }
       .ring.r2 { animation-delay: 1.7s; }
       @keyframes bubIn { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-      @keyframes typeIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+      /* 終わりの値は文字の右端より外まで開く(途中の段で止まっても最後の文字が欠けないように) */
+      @keyframes typeIn { from { clip-path: inset(-10% 100% -10% -2%); } to { clip-path: inset(-10% -10% -10% -2%); } }
       @keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-      @keyframes ring { 0% { transform: scale(0.75); opacity: 0.55; } 100% { transform: scale(1.12); opacity: 0; } }
+      @keyframes ring { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.42); opacity: 0; } }
       @media (prefers-reduced-motion: reduce) {
         .bub, .type, .pop, .ring { animation: none; }
       }
@@ -29,15 +30,15 @@
       <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0D1B33" flood-opacity="0.14"/>
     </filter>
     <radialGradient id="bg" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#2C4270"/>
-      <stop offset="1" stop-color="#253A63"/>
+      <stop offset="0" stop-color="#4F6288"/>
+      <stop offset="1" stop-color="#495B7D"/>
     </radialGradient>
     <clipPath id="win"><rect x="242" y="371" width="696" height="427" rx="10"/></clipPath>
   </defs>
 
   <!-- 背景の円 -->
   <circle cx="569" cy="560" r="419" fill="url(#bg)"/>
-  <circle cx="560" cy="560" r="320" fill="none" stroke="#5F77A0" stroke-width="3" stroke-dasharray="10 12"/>
+  <circle cx="560" cy="560" r="320" fill="none" stroke="#8296B8" stroke-width="3" stroke-dasharray="10 12"/>
 
   <!-- つなぎ線 -->
   <g fill="none" stroke="#E8721F" stroke-width="3.5" stroke-dasharray="11 10" stroke-linecap="round">
@@ -130,10 +131,10 @@
   </g>
 
   <!-- AIアイコン(外側に広がって消える輪を2つ重ねる) -->
-  <circle class="ring" cx="234" cy="300" r="132" fill="#F9DECD"/>
-  <circle class="ring r2" cx="234" cy="300" r="132" fill="#F9DECD"/>
   <circle cx="234" cy="300" r="132" fill="#FCEEE5"/>
   <circle cx="234" cy="300" r="112" fill="#F9DECD"/>
+  <circle class="ring" cx="234" cy="300" r="92" fill="none" stroke="#E8721F" stroke-width="6"/>
+  <circle class="ring r2" cx="234" cy="300" r="92" fill="none" stroke="#E8721F" stroke-width="6"/>
   <circle cx="234" cy="300" r="92" fill="#FFFFFF" stroke="#E8721F" stroke-width="6"/>
   <line x1="234" y1="266" x2="234" y2="258" stroke="#5B7493" stroke-width="4" stroke-linecap="round"/>
   <circle cx="234" cy="255" r="5.5" fill="#E8721F"/>
