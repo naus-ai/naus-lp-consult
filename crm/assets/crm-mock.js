@@ -28,7 +28,7 @@
     });
   });
 
-  // 開いた直後の案内(暗転・スマホの「体験」ボタンの拡大)。同じ訪問中は1回だけ
+  // 開いた直後、スマホ幅(960px以下)ではヘッダーの「体験」ボタンを数回拡大させる。同じ訪問中は1回だけ
   var TIP_KEY = 'naus_crm_try_tip';
   function tipDone() { try { return window.sessionStorage.getItem(TIP_KEY) === '1'; } catch (err) { return false; } }
   function tipSave() { try { window.sessionStorage.setItem(TIP_KEY, '1'); } catch (err) {} }
@@ -38,12 +38,8 @@
     return null;
   }
   function mockReached() { return !!mockSec && mockSec.getBoundingClientRect().top < window.innerHeight * 0.8; }
-
-  // 開いた直後だけ、ページを薄暗くして「構築体験」の項目を浮かび上がらせる
   var openedWithHash = !!window.location.hash;
-  var dim = null, dimTimers = [];
-  var DIM_EVENTS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
-  // スマホ幅(960px以下)は暗転の代わりに、ヘッダーの「体験」ボタンを数回拡大させる
+  var STOP_EVENTS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
   var narrowMq = window.matchMedia ? window.matchMedia('(max-width: 960px)') : null;
   var pulseEl = null, pulseTimer = null;
   function stopPulse() {
@@ -53,58 +49,28 @@
     clearTimeout(pulseTimer);
     p.removeEventListener('animationend', stopPulse);
     p.classList.remove('is-pulse');
-    DIM_EVENTS.forEach(function (ev) { window.removeEventListener(ev, onDimInput, true); });
-    window.removeEventListener('scroll', onDimInput);
+    STOP_EVENTS.forEach(function (ev) { window.removeEventListener(ev, stopPulse, true); });
+    window.removeEventListener('scroll', stopPulse);
   }
   function startPulse(t) {
     pulseEl = t;
     t.addEventListener('animationend', stopPulse);
     t.classList.add('is-pulse');
-    DIM_EVENTS.forEach(function (ev) { window.addEventListener(ev, onDimInput, { capture: true, passive: true }); });
-    window.addEventListener('scroll', onDimInput, { passive: true });
+    STOP_EVENTS.forEach(function (ev) { window.addEventListener(ev, stopPulse, { capture: true, passive: true }); });
+    window.addEventListener('scroll', stopPulse, { passive: true });
     pulseTimer = setTimeout(stopPulse, 4000);
-  }
-  function hideDim(quick) {
-    stopPulse();
-    if (!dim) return;
-    var d = dim;
-    dim = null;
-    dimTimers.forEach(clearTimeout);
-    dimTimers = [];
-    DIM_EVENTS.forEach(function (ev) { window.removeEventListener(ev, onDimInput, true); });
-    window.removeEventListener('scroll', onDimInput);
-    if (quick) d.classList.add('is-quick');
-    d.classList.remove('is-show');
-    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, quick ? 200 : 450);
-  }
-  function onDimInput() { hideDim(true); }
-  function showDim() {
-    var t = tipTarget();
-    if (!t || !head || reduce || openedWithHash || window.scrollY > 2) return;
-    if (narrowMq && narrowMq.matches) { startPulse(t); return; }
-    var hr = head.getBoundingClientRect(), tr = t.getBoundingClientRect(), pad = 6;
-    dim = document.createElement('div');
-    dim.className = 'try-dim';
-    dim.setAttribute('aria-hidden', 'true');
-    dim.style.left = (tr.left - hr.left - pad) + 'px';
-    dim.style.top = (tr.top - hr.top - pad) + 'px';
-    dim.style.width = (tr.width + pad * 2) + 'px';
-    dim.style.height = (tr.height + pad * 2) + 'px';
-    head.appendChild(dim);
-    DIM_EVENTS.forEach(function (ev) { window.addEventListener(ev, onDimInput, { capture: true, passive: true }); });
-    window.addEventListener('scroll', onDimInput, { passive: true });
-    var d = dim;
-    requestAnimationFrame(function () { requestAnimationFrame(function () { if (dim === d) d.classList.add('is-show'); }); });
-    dimTimers.push(setTimeout(function () { hideDim(false); }, 2600));
   }
   function showIntro() {
     if (tipDone()) return;
     tipSave();
-    if (!mockReached()) showDim();
+    if (mockReached()) return;
+    var t = tipTarget();
+    if (!t || reduce || openedWithHash || window.scrollY > 2) return;
+    if (narrowMq && narrowMq.matches) startPulse(t);
   }
   var menuBtn = document.getElementById('menu-btn');
   if (menuBtn) menuBtn.addEventListener('click', tipSave);
-  window.addEventListener('resize', function () { hideDim(true); });
+  window.addEventListener('resize', stopPulse);
   if (!tipDone()) setTimeout(showIntro, 1000);
   var urlEl = root.querySelector('.mk-url-t');
   var URLS = { list: 'list', weekly: 'weekly', follow: 'follow-up', rep: 'members', notice: 'notices' };

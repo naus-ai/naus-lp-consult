@@ -89,7 +89,7 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 
 /* ===== 1. ヒーロー ===== */
 .hero { background: var(--navy-800); padding: var(--sp-96) 0; overflow: hidden; }
-.hero-grid { max-width: 1080px; margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-64); align-items: center; }
+.hero-grid { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--sp-48); align-items: center; }
 .hero-text { display: flex; flex-direction: column; gap: var(--sp-24); }
 .hero-h1 { font-family: var(--font-display); font-size: 44px; line-height: 1.5; letter-spacing: 0.04em; color: #fff; margin: 0; font-weight: 700; text-wrap: pretty; }
 .hero-h1 .nw { white-space: nowrap; }
@@ -97,12 +97,12 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .hero-lead { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--navy-100); margin: 0; max-width: 34em; }
 .hero .btn-secondary { color: var(--orange-700); background: #fff; box-shadow: inset 0 0 0 1.5px var(--orange-600); }
 .hero .btn-secondary:hover { color: var(--orange-700); background: var(--orange-050); }
-@keyframes heroGlow { 0% { box-shadow: 0 4px 16px rgba(232,114,31,0.28), 0 0 0 0 rgba(255,196,150,0.5); } 60%, 100% { box-shadow: 0 4px 16px rgba(232,114,31,0.28), 0 0 0 14px rgba(255,196,150,0); } }
+@keyframes heroShake { 0%, 16%, 100% { transform: rotate(0deg); } 3% { transform: rotate(-2deg); } 6% { transform: rotate(2deg); } 9% { transform: rotate(-1.5deg); } 12% { transform: rotate(1deg); } }
 @media (prefers-reduced-motion: no-preference) {
-  .hero .btn-primary { animation: heroGlow 2.5s ease-out infinite; }
+  .hero .btn-primary { animation: heroShake 4s ease-in-out 1s infinite; }
 }
 .hv { display: flex; justify-content: center; }
-.hv-img { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 1070 / 1080; object-fit: contain; }
+.hv-img { display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 1070 / 1080; object-fit: contain; }
 .hero-btns { display: flex; flex-direction: column; gap: var(--sp-16); margin-top: var(--sp-8); width: 100%; max-width: 400px; }
 
 /* ===== 2. VOICE(軽量帯) ===== */
@@ -354,7 +354,8 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
   .hero-text { gap: var(--sp-16); }
   .hero-h1 { font-size: min(30px, calc((100vw - 48px) / 12.6)); line-height: 1.45; }
   .hero-btns { max-width: none; gap: 12px; }
-  .hv-img { max-width: 360px; }
+  .hv { margin: 0 calc(8px - var(--gutter)); }
+  .hv-img { max-width: none; }
 
   .voice-band { padding: var(--sp-32) 0; }
   .voice { padding-left: 32px; }
@@ -547,11 +548,6 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 @media (max-width: 360px) {
   .sp-try { padding: 0 8px; margin-right: -6px; font-size: 11.5px; letter-spacing: 0.02em; }
 }
-/* 開いた直後の暗転: 項目の位置に合わせた枠の外側を影で暗くする(項目だけ明るく見える) */
-.try-dim { position: absolute; z-index: 100; border-radius: 12px; box-shadow: 0 0 0 3px #fff, 0 0 0 200vmax rgba(13,27,51,0.5); pointer-events: none; opacity: 0; transition: opacity .4s ease; }
-.try-dim.is-show { opacity: 1; }
-.try-dim.is-quick { transition: opacity .15s linear; }
-@media (max-width:960px){.try-dim{box-shadow:0 0 0 3px #fff,0 0 0 200vmax rgba(13,27,51,0.7)}}
 /* スマホ幅: 暗転の代わりに「体験」ボタンを3回拡大させる */
 @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
   .sp-try.is-pulse { animation: tryPulse 1s ease-in-out 3; }
