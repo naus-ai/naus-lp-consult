@@ -96,8 +96,8 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .hero-h1 .accent { color: #fff; background: linear-gradient(transparent 66%, rgba(157,181,214,0.45) 66%); }
 .hero-lead { font-size: 18px; font-weight: 500; line-height: var(--lh-body); color: #F4F7FB; margin: 0; max-width: 32em; }
 .hero-lead-em { display: block; margin-top: var(--sp-32); font-size: 22px; font-weight: 600; line-height: 1.6; color: #F0832F; }
-.hero .btn-secondary { color: var(--orange-700); background: #fff; box-shadow: inset 0 0 0 1.5px var(--orange-600); }
-.hero .btn-secondary:hover { color: var(--orange-700); background: var(--orange-050); }
+.hero .btn-secondary, .fbar-inner .btn-secondary { color: var(--orange-700); background: #fff; box-shadow: inset 0 0 0 1.5px var(--orange-600); }
+.hero .btn-secondary:hover, .fbar-inner .btn-secondary:hover { color: var(--orange-700); background: var(--orange-050); }
 @keyframes heroShake { 0%, 16%, 100% { transform: rotate(0deg); } 3% { transform: rotate(-2deg); } 6% { transform: rotate(2deg); } 9% { transform: rotate(-1.5deg); } 12% { transform: rotate(1deg); } }
 @media (prefers-reduced-motion: no-preference) {
   .hero .btn-primary { animation: heroShake 4s ease-in-out 1s infinite; }
@@ -224,8 +224,7 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .plan-name { font-family: var(--font-display); font-size: var(--fs-h3); margin: 0; color: var(--ink-900); font-weight: 700; }
 .plan-text { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-700); }
 .plan-items { border-top: 1px solid var(--line); padding-top: var(--sp-16); display: flex; flex-direction: column; gap: var(--sp-8); }
-.plan-addon { display: flex; flex-direction: column; gap: var(--sp-8); border: 2px solid #E4691F; border-radius: 12px; padding: var(--sp-16); background: #FFFFFF; }
-.plan-items-lead { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-700); }
+.plan-items-lead { align-self: flex-start; margin: 0 0 var(--sp-8); background: #E4691F; color: #FFFFFF; font-size: 14px; font-weight: 700; line-height: 1.5; padding: 4px 12px; border-radius: 999px; }
 .plan-item { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.7; color: var(--ink-900); }
 .plan-item svg { flex-shrink: 0; margin-top: 4px; color: var(--navy-600); }
 .plan-note { margin: var(--sp-24) 0 0; text-align: center; font-size: var(--fs-note); line-height: 1.7; color: var(--ink-500); }
