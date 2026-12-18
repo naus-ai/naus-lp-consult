@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 137 952 846" width="952" height="846">
+  <defs>
+    <style>
+      text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "YuGothic", Meiryo, system-ui, sans-serif; }
+      .b { font-weight: 700; }
+      .navy { fill: #1D2B4B; }
+      .gray { fill: #6B7A90; }
+      .side { fill: #DCE3EE; }
+      .orange { fill: #E8721F; }
+      .ot { fill: #C95E12; }
+      /* 動き: 基本の状態は「全部表示」。アニメーションが動く環境だけ、最初の非表示から現れる */
+      .bub { transform-box: fill-box; transform-origin: 0% 50%; animation: bubIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .type { animation: typeIn 0.8s both; }
+      .pop { transform-box: fill-box; transform-origin: 50% 50%; animation: popIn 0.25s ease-out both; }
+      .ring { transform-box: view-box; transform-origin: 234px 300px; opacity: 0; animation: ring 3s ease-out 0.2s infinite; }
+      .ring.r2 { animation-delay: 1.7s; }
+      @keyframes bubIn { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+      /* 終わりの値は文字の右端より外まで開く(途中の段で止まっても最後の文字が欠けないように) */
+      @keyframes typeIn { from { clip-path: inset(-10% 100% -10% -2%); } to { clip-path: inset(-10% -10% -10% -2%); } }
+      @keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      @keyframes ring { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.42); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .bub, .type, .pop, .ring { animation: none; }
+      }
+    </style>
+    <filter id="sh" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#0D1B33" flood-opacity="0.16"/>
+    </filter>
+    <filter id="shw" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0D1B33" flood-opacity="0.14"/>
+    </filter>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#4F6288"/>
+      <stop offset="1" stop-color="#495B7D"/>
+    </radialGradient>
+    <clipPath id="win"><rect x="242" y="371" width="696" height="427" rx="10"/></clipPath>
+  </defs>
+
+  <!-- 背景の円 -->
+  <circle cx="569" cy="560" r="419" fill="url(#bg)"/>
+  <circle cx="560" cy="560" r="320" fill="none" stroke="#8296B8" stroke-width="3" stroke-dasharray="10 12"/>
+
+  <!-- つなぎ線 -->
+  <g fill="none" stroke="#E8721F" stroke-width="3.5" stroke-dasharray="11 10" stroke-linecap="round">
+    <path d="M306 246 Q 390 196 481 238"/>
+    <path d="M318 338 L 352 368"/>
+    <path d="M237 458 L 237 716"/>
+    <path d="M512 800 L 528 866"/>
+  </g>
+
+  <!-- 画面 -->
+  <g filter="url(#shw)">
+    <rect x="242" y="371" width="696" height="427" rx="10" fill="#FFFFFF"/>
+  </g>
+  <g clip-path="url(#win)">
+    <rect x="242" y="371" width="696" height="34" fill="#F1F3F6"/>
+    <rect x="242" y="405" width="166" height="393" fill="#1D2B4B"/>
+    <rect x="242" y="460" width="166" height="32" fill="#2F4268"/>
+  </g>
+  <rect x="242" y="371" width="696" height="427" rx="10" fill="none" stroke="#D5DBE3" stroke-width="2"/>
+  <line x1="242" y1="405" x2="938" y2="405" stroke="#E3E8EE" stroke-width="1.5"/>
+  <circle cx="268" cy="388" r="5.5" fill="#C9D0DA"/>
+  <circle cx="290" cy="388" r="5.5" fill="#C9D0DA"/>
+
+  <!-- メニュー -->
+  <g font-size="15" class="side">
+    <text x="256" y="482" class="b" style="fill:#FFFFFF">ホーム</text>
+    <text x="256" y="514">顧客</text>
+    <text x="256" y="546">商談</text>
+    <text x="256" y="578">やりとり</text>
+    <text x="256" y="610">予定</text>
+    <text x="256" y="642" font-size="12" style="fill:#8A97AE">AIエージェント</text>
+    <text x="256" y="674">承認待ち</text>
+    <text x="256" y="706">お知らせの条件</text>
+  </g>
+  <circle cx="327" cy="668" r="10" fill="#FCE3D2"/>
+  <text x="327" y="673" font-size="13" text-anchor="middle" class="b ot">2</text>
+
+  <!-- ホーム -->
+  <text x="426" y="445" font-size="22" class="b navy">ホーム</text>
+  <text x="426" y="470" font-size="13" class="gray">11月25日（水）　気にしておくものを集めています</text>
+
+  <g fill="#FFFFFF" stroke="#E3E8EE" stroke-width="1.5">
+    <rect x="426" y="487" width="155" height="104" rx="10"/>
+    <rect x="595" y="487" width="155" height="104" rx="10"/>
+    <rect x="764" y="487" width="154" height="104" rx="10"/>
+    <rect x="426" y="605" width="262" height="159" rx="10"/>
+    <rect x="701" y="605" width="217" height="159" rx="10"/>
+  </g>
+  <text x="440" y="514" font-size="14" class="b navy">今月の受注</text>
+  <text x="440" y="556" font-size="29" class="b navy" letter-spacing="-0.5">1,120<tspan font-size="14" dx="2">万円</tspan></text>
+  <text x="440" y="580" font-size="12.5" fill="#2E9E5B">先月より +18%</text>
+
+  <text x="609" y="514" font-size="14" class="b navy">進行中の商談</text>
+  <text x="609" y="556" font-size="29" class="b navy">19<tspan font-size="14" dx="2">件</tspan></text>
+  <text x="609" y="580" font-size="12.5" class="gray">提案12・見積7</text>
+
+  <text x="778" y="514" font-size="14" class="b navy">AIの承認待ち</text>
+  <text x="778" y="556" font-size="29" class="b orange">2<tspan font-size="14" dx="2">件</tspan></text>
+  <text x="778" y="580" font-size="12.5" class="gray">商談の記録の下書き</text>
+
+  <text x="440" y="633" font-size="14" class="b navy">最近のやりとり</text>
+  <g font-size="13.5" class="navy">
+    <text x="440" y="662">サンプル商事　商談</text><text x="674" y="662" text-anchor="end">11/25</text>
+    <text x="440" y="689">あおば物流　電話</text><text x="674" y="689" text-anchor="end">11/24</text>
+    <text x="440" y="716">北斗フーズ　メール</text><text x="674" y="716" text-anchor="end">11/22</text>
+    <text x="440" y="744">みなと精機　訪問</text><text x="674" y="744" text-anchor="end">11/21</text>
+  </g>
+  <g stroke="#EEF1F5" stroke-width="1.5">
+    <line x1="440" y1="671" x2="674" y2="671"/><line x1="440" y1="698" x2="674" y2="698"/><line x1="440" y1="725" x2="674" y2="725"/><line x1="440" y1="753" x2="674" y2="753"/>
+  </g>
+
+  <text x="715" y="633" font-size="14" class="b navy">確認してほしい商談</text>
+  <g font-size="13.5" class="navy">
+    <text x="715" y="662">北斗フーズ</text>
+    <text x="715" y="689">みなと精機</text>
+    <text x="715" y="716">つばさ電機</text>
+  </g>
+  <g fill="#FCE3D2">
+    <rect x="811" y="648" width="94" height="20" rx="10"/>
+    <rect x="802" y="675" width="103" height="20" rx="10"/>
+    <rect x="802" y="702" width="103" height="20" rx="10"/>
+  </g>
+  <g font-size="11.5" text-anchor="middle" class="b ot">
+    <text x="858" y="662">28日動きなし</text>
+    <text x="853.5" y="689">予定日を過ぎた</text>
+    <text x="853.5" y="716">金額が下がった</text>
+  </g>
+  <g stroke="#EEF1F5" stroke-width="1.5">
+    <line x1="715" y1="671" x2="905" y2="671"/><line x1="715" y1="698" x2="905" y2="698"/><line x1="715" y1="725" x2="905" y2="725"/>
+  </g>
+
+  <!-- AIアイコン(外側に広がって消える輪を2つ重ねる) -->
+  <circle cx="234" cy="300" r="132" fill="#FCEEE5"/>
+  <circle cx="234" cy="300" r="112" fill="#F9DECD"/>
+  <circle class="ring" cx="234" cy="300" r="92" fill="none" stroke="#E8721F" stroke-width="6"/>
+  <circle class="ring r2" cx="234" cy="300" r="92" fill="none" stroke="#E8721F" stroke-width="6"/>
+  <circle cx="234" cy="300" r="92" fill="#FFFFFF" stroke="#E8721F" stroke-width="6"/>
+  <line x1="234" y1="266" x2="234" y2="258" stroke="#5B7493" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="234" cy="255" r="5.5" fill="#E8721F"/>
+  <rect x="198" y="267" width="72" height="62" rx="14" fill="none" stroke="#5B7493" stroke-width="5"/>
+  <circle cx="222" cy="299" r="6" fill="#E8721F"/>
+  <circle cx="246" cy="299" r="6" fill="#E8721F"/>
+
+  <!-- 画面タイトル(AIアイコンの輪より手前) -->
+  <text x="313" y="393" font-size="13.5" class="b gray">貴社専用の顧客管理ツール（画面イメージ・架空のデータ）</text>
+
+  <!-- AIエージェント ラベル -->
+  <rect x="138" y="417" width="190" height="40" rx="20" fill="#E8721F"/>
+  <text x="233" y="445" font-size="22" text-anchor="middle" class="b" fill="#FFFFFF">AIエージェント</text>
+
+  <!-- 吹き出し(面→文字の順に左から現れる。動かない環境では最初から全部表示) -->
+  <clipPath id="cb1"><rect x="481" y="206" width="427" height="70" rx="12"/></clipPath>
+  <clipPath id="cb2"><rect x="55" y="716" width="369" height="70" rx="12"/></clipPath>
+  <clipPath id="cb3"><rect x="530" y="830" width="438" height="70" rx="12"/></clipPath>
+  <g class="bub" style="animation-delay:0.5s">
+    <rect x="481" y="206" width="427" height="70" rx="12" fill="#FFFFFF" filter="url(#sh)"/>
+    <rect x="481" y="206" width="6" height="70" fill="#E8721F" clip-path="url(#cb1)"/>
+  </g>
+  <text x="507" y="249" font-size="21" class="b navy type" style="animation-delay:0.85s;animation-timing-function:steps(12,end)">記録の下書きができました</text>
+  <g class="pop" style="animation-delay:1.7s">
+    <rect x="800" y="226" width="90" height="31" rx="15.5" fill="#1D2B4B"/>
+    <text x="845" y="247" font-size="15" text-anchor="middle" class="b" fill="#FFFFFF">承認する</text>
+  </g>
+  <g class="bub" style="animation-delay:2s">
+    <rect x="55" y="716" width="369" height="70" rx="12" fill="#FFFFFF" filter="url(#sh)"/>
+    <rect x="55" y="716" width="6" height="70" fill="#E8721F" clip-path="url(#cb2)"/>
+  </g>
+  <text x="82" y="759" font-size="21" class="b navy type" style="animation-delay:2.35s;animation-duration:0.6s;animation-timing-function:steps(12,end)">確認してほしい商談が2件</text>
+  <g class="bub" style="animation-delay:3s">
+    <rect x="530" y="830" width="438" height="70" rx="12" fill="#FFFFFF" filter="url(#sh)"/>
+    <rect x="530" y="830" width="6" height="70" fill="#E8721F" clip-path="url(#cb3)"/>
+  </g>
+  <text x="556" y="873" font-size="21" class="b navy type" style="animation-delay:3.35s;animation-duration:0.75s;animation-timing-function:steps(17,end)">受注が早い会社の傾向がわかりました</text>
+</svg>

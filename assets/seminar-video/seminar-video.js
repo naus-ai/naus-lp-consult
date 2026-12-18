@@ -1,6 +1,6 @@
 /*
  * セミナー録画の案内カード(画面右下)と、登録フォームのモーダル
- * - カードは開いて3秒後に表示
+ * - カードは開いて3秒後に表示。data-show-after で要素を指定したページは、その要素の上端が画面の上端を通過したら表示
  * - ×を押したとき: PC幅(ハンバーガーメニューが出ていない幅)は右下の小さなタブに縮小、
  *   スマホ幅(ハンバーガーメニューが出ている幅)はカードを消し、ヘッダーの真下に細い帯を出す
  *   (帯が出ている間は、ページ内リンクの移動位置を帯の高さ分ずらす)
@@ -26,6 +26,7 @@
   var KEY = pop.getAttribute('data-store-key') || 'naus_sv_pop';
   var DELAY = 3000;
   var REOPEN_MS = 180000;
+  var showAfter = document.querySelector(pop.getAttribute('data-show-after') || '#none');
 
   // ---- 状態(open: カードを出している / closed: ×で閉じた) ----
   var st = { s: 'open', at: 0, c: false, t: false };
@@ -151,6 +152,16 @@
   if (st.s === 'closed') {
     renderClosed();
     armTimer();
+  } else if (showAfter) {
+    // 指定した要素の上端が画面の上端を通過したら出す(すでに通過した位置で開いたときも出す)
+    var waitPass = function () {
+      if (showAfter.getBoundingClientRect().top > 0) return;
+      window.removeEventListener('scroll', waitPass);
+      if (st.s !== 'open' || cardShown()) return;
+      showCard();
+    };
+    window.addEventListener('scroll', waitPass, { passive: true });
+    waitPass();
   } else {
     setTimeout(function () {
       if (st.s !== 'open' || cardShown()) return;
