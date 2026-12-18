@@ -231,6 +231,7 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .plan-name { font-family: var(--font-display); font-size: var(--fs-h3); margin: 0; color: var(--ink-900); font-weight: 700; }
 .plan-text { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-700); }
 .plan-items { border-top: 1px solid var(--line); padding-top: var(--sp-16); display: flex; flex-direction: column; gap: var(--sp-8); }
+.plan-items-lead { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-700); }
 .plan-item { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.7; color: var(--ink-900); }
 .plan-item svg { flex-shrink: 0; margin-top: 4px; color: var(--navy-600); }
 .plan-note { margin: var(--sp-24) 0 0; text-align: center; font-size: var(--fs-note); line-height: 1.7; color: var(--ink-500); }
