@@ -136,6 +136,13 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .sol-feat-il { display: flex; justify-content: center; align-items: center; height: 136px; margin: calc(-1 * var(--sp-8)) 0 var(--sp-8); border-radius: 8px; background: var(--navy-050); }
 .sol-feat-il svg { display: block; width: 200px; max-width: 100%; height: auto; }
 .sol-feat-title { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-900); }
+@media (min-width: 961px) {
+  /* 3枚横並びのとき、イラスト・見出し・説明の開始位置を3枚でそろえる */
+  .sol-feat { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--sp-16); }
+  @supports not (grid-template-rows: subgrid) {
+    .sol-feat-title { min-height: calc(1.6em * 3); }
+  }
+}
 .sol-feat-text { margin: 0; font-size: 15px; line-height: var(--lh-body); color: var(--ink-700); }
 .sol-bridge { max-width: 40em; margin: var(--sp-64) auto var(--sp-48); text-align: center; font-size: 24px; font-weight: 700; line-height: 1.7; color: #122442; }
 .sol-change { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-48); align-items: center; }
