@@ -148,7 +148,9 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .sol-title { margin: 0; font-size: var(--fs-h3); line-height: 1.5; }
 .sol-li-rows { list-style: none; margin: 0; padding: 0 0 0 36px; display: flex; flex-direction: column; gap: var(--sp-8); }
 .sol-li-rows li { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: var(--sp-16); align-items: baseline; font-size: 16px; font-weight: 400; line-height: 1.7; color: #4A5568; }
-.sol-li-rows li.is-ai { font-size: 17px; font-weight: 700; color: var(--navy-800); }
+.sol-li-rows li.is-ai { font-size: 17px; font-weight: 700; color: var(--navy-800); background: #FFF3EA; border-radius: 8px; padding: 12px 16px; }
+.sol-li-rows li:not(.is-ai) { padding: 0 16px; }
+.sol-li { background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 12px; padding: var(--sp-24); }
 .sol-li-k { font-size: 14px; font-weight: 400; letter-spacing: 0.04em; color: #4A5568; }
 .sol-li-rows li.is-ai .sol-li-k { font-weight: 700; color: var(--navy-800); }
 .sol-li-rows li.is-ai .sol-li-k::before { content: "→ "; color: #E8721F; }
@@ -156,13 +158,13 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 .sol-why-lead { margin: 0 auto var(--sp-32); text-align: center; }
 .opt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-24); }
 .opt-card { display: flex; flex-direction: column; gap: var(--sp-16); }
-.opt-card.is-key { border: 2px solid var(--navy-800); box-shadow: 0 8px 32px rgba(16,27,45,0.10); }
+.opt-card.is-key { box-shadow: inset 0 4px 0 #E4691F, var(--shadow); }
 .opt-head { display: flex; align-items: flex-start; gap: var(--sp-16); }
 .num-dot { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--navy-600); color: #fff; font-family: var(--font-latin); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-.opt-card.is-key .num-dot { background: var(--navy-800); }
+.opt-card.is-key .num-dot { background: #E4691F; color: #fff; font-weight: 800; }
 .opt-title { font-family: var(--font-display); font-size: 18px; line-height: 1.6; margin: 0; color: var(--ink-900); font-weight: 700; }
 .opt-text { font-size: 15px; line-height: var(--lh-body); color: var(--ink-700); margin: 0; }
-.opt-em { font-weight: 700; color: var(--navy-800); }
+.opt-em { font-weight: 700; color: #122442; background: #FFD9BA; border-radius: 4px; padding: 2px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .opt-note { margin: var(--sp-24) 0 0; font-size: var(--fs-note); color: var(--ink-500); text-align: center; }
 
 /* ===== 5. LET'S TRY ===== */
@@ -508,4 +510,5 @@ input[type=range] { accent-color: var(--navy-600); cursor: pointer; }
 
 @media (max-width: 375px) {
   .sol-li-rows li { grid-template-columns: minmax(0, 1fr); }
+  .sol-li { padding: var(--sp-16); }
 }
