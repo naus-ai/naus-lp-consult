@@ -1,0 +1,293 @@
+/*
+ * 協業の資料 顧客管理システム版(/partner-crm/)の「資料をPDFで保存する」
+ * - /assets/pdf-form/pdf-form.js をもとにした、このページ専用のファイル。公開中のほかのページには影響しない
+ * - 入力(組織名・お名前・メールアドレス)は、/partner-doc/ と同じフォーム(partner-doc-pdf)として /api/form に送る(CRM への登録と Slack の知らせのもと)
+ * - Apps Script には送らない(自動メールと「資料ダウンロード」タブの記録は無い)。Apps Script がこのページをまだ知らず、お客さま向けの資料のメールを送ってしまうため
+ * - このファイルが読み込めないときは、リンクのとおり PDF がそのまま保存される
+ */
+(function(){
+  var STORE_KEY='naus_lead';
+  var PRIVACY_URL='https://www.naus.co.jp/2';
+  var BOOKING=/^https:\/\/calendar\.app\.google\//;
+  // 受け取る側(Apps Script)と同じ条件
+  var EMAIL_RE=/^[^\s@<>()"',;:\\]+@[^\s@<>()"',;:\\]+\.[^\s@<>()"',;:\\]{2,}$/;
+  var P={companyLabel:'組織名',nameLabel:'お名前',formName:'partner-doc-pdf',sourceFields:false,sendCode:false,pageType:'partner_crm',
+    meeting:{href:'/meeting/',label:'打ち合わせを予約する（45分・オンライン）'}};
+  var ERR={required:'入力してください',invalid_email:'メールアドレスの形式をご確認ください'};
+
+  var link=document.getElementById('pdf-download');
+  if(!link||!window.fetch)return;
+  var FIELDS=[
+    {key:'company',label:P.companyLabel,type:'text',ac:'organization',max:100},
+    {key:'name',label:P.nameLabel,type:'text',ac:'name',max:50},
+    {key:'email',label:'メールアドレス',type:'email',ac:'email',max:254}
+  ];
+  var pdfHref=link.getAttribute('href');
+  // 保存するときのファイル名(リンクの download の値。空ならPDFのファイル名のまま)
+  var pdfName=link.getAttribute('download')||'';
+  // 入力画面を開いただけで、GA4の自動計測が「PDFを保存した」(file_download)と数えないように、リンクの先を入力画面に変える
+  link.setAttribute('href','#pdf-form');
+  link.removeAttribute('download');
+  link.setAttribute('aria-haspopup','dialog');
+
+  var overlay,dialog,body,lastFocus=null,prevOverflow='',isOpen=false;
+
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function clear(node){while(node.firstChild)node.removeChild(node.firstChild);}
+
+  function readLead(){try{return JSON.parse(sessionStorage.getItem(STORE_KEY)||'null')||{};}catch(e){return {};}}
+  function writeLead(patch){
+    try{
+      var cur=readLead();
+      for(var k in patch)cur[k]=patch[k];
+      if(!cur.source)cur.source='consult';
+      sessionStorage.setItem(STORE_KEY,JSON.stringify(cur));
+    }catch(e){}
+  }
+
+  // 計測: GTMへ送るイベント(dataLayer)。個人情報(会社名・氏名・メール)は載せない
+  function track(event,params){
+    try{
+      var d={event:event,lp_type:'consult',page_type:P.pageType};
+      if(params)for(var k in params)d[k]=params[k];
+      (window.dataLayer=window.dataLayer||[]).push(d);
+    }catch(e){}
+  }
+
+  // URLの ?c= の値(会社ごとの記号)
+  function companyCode(){
+    var m=location.search.match(/[?&]c=([^&#]*)/);
+    if(!m)return '';
+    try{return decodeURIComponent(m[1].replace(/\+/g,' '));}catch(e){return m[1];}
+  }
+  // 全角の英数字・記号を半角に(メールアドレス用)
+  function toHalf(v){return v.replace(/[！-～]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/\s+/g,'');}
+
+  // ---- 画面の骨組み ----
+  function build(){
+    overlay=el('div','bk-overlay');
+    overlay.hidden=true;
+    dialog=el('div','bk-dialog pf-dialog');
+    dialog.setAttribute('role','dialog');
+    dialog.setAttribute('aria-modal','true');
+    dialog.setAttribute('aria-labelledby','pf-title');
+    dialog.tabIndex=-1;
+    var head=el('div','bk-head');
+    var title=el('h2','bk-title','資料をPDFで保存する');
+    title.id='pf-title';
+    var x=el('button','bk-close','×');
+    x.type='button';
+    x.setAttribute('aria-label','閉じる');
+    x.addEventListener('click',close);
+    head.appendChild(title);
+    head.appendChild(x);
+    body=el('div','bk-body');
+    dialog.appendChild(head);
+    dialog.appendChild(body);
+    overlay.appendChild(dialog);
+    overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
+    document.body.appendChild(overlay);
+    document.addEventListener('keydown',onKey);
+  }
+
+  function onKey(e){
+    if(!isOpen)return;
+    if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){
+      var f=Array.prototype.filter.call(dialog.querySelectorAll('button,a[href],input,textarea,select'),function(n){return !n.disabled&&n.offsetParent!==null&&n.tabIndex!==-1;});
+      if(!f.length)return;
+      var first=f[0],last=f[f.length-1],a=document.activeElement;
+      if(e.shiftKey&&(a===first||a===dialog)){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&a===last){e.preventDefault();first.focus();}
+    }
+  }
+
+  function open(){
+    if(!overlay)build();
+    renderForm();
+    lastFocus=document.activeElement;
+    prevOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    overlay.hidden=false;
+    isOpen=true;
+    dialog.focus();
+    track('pdf_form_open');
+  }
+  function close(){
+    if(!isOpen)return;
+    isOpen=false;
+    overlay.hidden=true;
+    document.body.style.overflow=prevOverflow;
+    // #pdf-form で開いた場合は、閉じたらURLから #pdf-form を外す(再読み込みで再び開かないように)
+    if(location.hash==='#pdf-form'&&history.replaceState){
+      try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+    }
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+
+  // ---- 入力画面 ----
+  function renderForm(){
+    clear(body);
+    body.appendChild(el('p','bk-text',P.companyLabel+'・'+P.nameLabel+'・メールアドレスをご入力ください。送信するとPDFの保存が始まります。'));
+    var form=el('form');
+    form.noValidate=true;
+    var lead=readLead();
+    var inputs={};
+    var box=el('div','bk-fields pf-fields');
+    FIELDS.forEach(function(f){
+      var wrap=el('div');
+      var id='pf-f-'+f.key;
+      var lab=el('label','bk-label',f.label);
+      lab.setAttribute('for',id);
+      lab.appendChild(el('em',null,'必須'));
+      var inp=el('input','bk-input');
+      inp.id=id;inp.name=f.key;inp.type=f.type;inp.autocomplete=f.ac;inp.required=true;inp.maxLength=f.max;
+      inp.value=lead[f.key]||'';
+      inp.addEventListener('input',function(){setErr(inp,'');});
+      var err=el('p','bk-err');err.id=id+'-err';err.hidden=true;
+      wrap.appendChild(lab);wrap.appendChild(inp);wrap.appendChild(err);
+      box.appendChild(wrap);
+      inputs[f.key]=inp;
+    });
+    // スパム対策の隠し欄(人には見えない)。ブラウザの自動入力が電話番号などを入れないように、name・id・ラベルを付けない。
+    // 画面の外に置くだけだと Chrome などの自動入力が値を入れるので(2026-12-10)、display:none にして入力できない欄にする
+    var hp=el('div','bk-hp');
+    hp.setAttribute('aria-hidden','true');hp.style.display='none';
+    var hpi=el('input');hpi.type='text';hpi.tabIndex=-1;hpi.autocomplete='off';
+    hpi.setAttribute('data-1p-ignore','');hpi.setAttribute('data-lpignore','true');hpi.setAttribute('data-form-type','other');
+    hp.appendChild(hpi);
+    box.appendChild(hp);
+    form.appendChild(box);
+
+    var act=el('div','bk-actions');
+    var go=el('button','bk-primary','送信してPDFを保存する');
+    go.type='submit';
+    act.appendChild(go);
+    form.appendChild(act);
+
+    var pp=el('p','pf-privacy','ご入力いただいた個人情報は、資料のご提供と、本サービスに関するご連絡のためにのみ利用します。詳細は');
+    var pl=el('a',null,'プライバシーポリシー');
+    pl.href=PRIVACY_URL;pl.target='_blank';pl.rel='noopener';
+    pp.appendChild(pl);
+    pp.appendChild(document.createTextNode('をご確認ください。'));
+    form.appendChild(pp);
+
+    form.addEventListener('submit',function(e){e.preventDefault();submit(inputs,hpi);});
+    body.appendChild(form);
+    body.scrollTop=0;
+  }
+
+  function setErr(inp,code){
+    var err=document.getElementById(inp.id+'-err');
+    if(!err)return;
+    err.textContent=code?(ERR[code]||ERR.required):'';
+    err.hidden=!code;
+    if(code){inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby',err.id);}
+    else{inp.removeAttribute('aria-invalid');inp.removeAttribute('aria-describedby');}
+  }
+
+  function submit(inputs,hpi){
+    var data={},first=null;
+    FIELDS.forEach(function(f){
+      var inp=inputs[f.key];
+      var v=inp.value.trim();
+      if(f.key==='email'){v=toHalf(v);inp.value=v;}
+      data[f.key]=v;
+      var c=!v?'required':(f.key==='email'&&!EMAIL_RE.test(v))?'invalid_email':'';
+      setErr(inp,c);
+      if(c&&!first)first=inp;
+    });
+    if(first){first.focus();return;}
+    writeLead({company:data.company,name:data.name,email:data.email});
+    sendForm(data,hpi.value);
+    track('pdf_form_submit');
+    download();
+    renderDone();
+  }
+
+  // ---- Netlify のフォーム(crm-doc-pdf)にも送る ----
+  // 資料ページの隠しフォーム(form[name=crm-doc-pdf]。流入元の8項目は source-fields.js が入れる)の値と入力を、Netlify に送る(CRM と Slack の知らせのもとになる)。
+  // 送り先は自前の受け口 /api/form（CRM・Slack への知らせと Netlify への記録を行う。迷惑判定で消えない）。上の Apps Script への送信とは別で、返事は読まず、失敗しても何も変えない(PDFの保存を止めない)
+  var NF_SOURCE=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','landing_page','referrer_host','doc_code'];
+  // パートナー向け(partner-doc-pdf)は、form-name・入力3つ・bot-field だけを送る(流入元も記号も送らない)
+  function formParams(data,hp,formEl){
+    var p=new URLSearchParams();
+    p.set('form-name',P.formName);
+    p.set('bot-field',hp||'');
+    p.set('company',data.company);
+    p.set('name',data.name);
+    p.set('email',data.email);
+    if(!P.sourceFields)return p;
+    NF_SOURCE.forEach(function(k){
+      var el=formEl&&formEl.elements?formEl.elements.namedItem(k):null;
+      p.set(k,el&&typeof el.value==='string'?el.value:'');
+    });
+    // 記号は、記録に無ければ URL の ?c= を50文字まで
+    if(!p.get('doc_code'))p.set('doc_code',companyCode().slice(0,50));
+    return p;
+  }
+  function sendForm(data,hp){
+    try{
+      fetch('/api/form',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formParams(data,hp,document.querySelector('form[name="'+P.formName+'"]')),keepalive:true}).catch(function(){});
+    }catch(e){}
+  }
+  // ---- /Netlify のフォーム ----
+
+  function download(){
+    var a=document.createElement('a');
+    a.href=pdfHref;
+    a.setAttribute('download',pdfName);
+    a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);},0);
+  }
+
+  // ---- 送信後 ----
+  function renderDone(){
+    clear(body);
+    var box=el('div','bk-done');
+    box.appendChild(el('span','bk-check','✓'));
+    box.appendChild(el('h3','bk-done-title','PDFの保存を始めました'));
+    var again=el('a','pf-again','保存が始まらないときは、こちらから保存してください');
+    again.href=pdfHref;
+    again.setAttribute('download',pdfName);
+    box.appendChild(again);
+
+    var act=el('div','bk-actions');
+    // 続けて無料相談を予約できるように、予約画面(booking.js)を開くボタンを出す
+    var top=document.getElementById('cta-top');
+    if(P.meeting){
+      // パートナー向け: 打ち合わせの予約ページ(/meeting/)を別のタブで開く
+      var m=el('a','bk-primary',P.meeting.label);
+      m.href=P.meeting.href;m.target='_blank';m.rel='noopener';
+      m.addEventListener('click',function(){track('cta_click',{cta_location:'pdf_form'});});
+      act.appendChild(m);
+    }else if(top&&(BOOKING.test(top.href)||top.getAttribute('href')==='#booking')&&window.nausBooking){
+      var b=el('button','bk-primary','無料相談を予約する（30分・オンライン）');
+      b.type='button';
+      b.addEventListener('click',function(){
+        var href=top.href;
+        close();
+        track('cta_click',{cta_location:'pdf_form'});
+        window.nausBooking.open(href);
+      });
+      act.appendChild(b);
+    }
+    var c=el('button','bk-secondary','閉じる');
+    c.type='button';
+    c.addEventListener('click',close);
+    act.appendChild(c);
+    box.appendChild(act);
+    body.appendChild(box);
+    body.scrollTop=0;
+  }
+
+  link.addEventListener('click',function(e){
+    if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    open();
+  });
+  // 新しいタブで開かれたなどで #pdf-form 付きのURLになったときも、入力画面を開く
+  if(location.hash==='#pdf-form')open();
+})();
