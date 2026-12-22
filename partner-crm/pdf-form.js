@@ -2,10 +2,12 @@
  * 協業の資料 顧客管理システム版(/partner-crm/)の「資料をPDFで保存する」
  * - /assets/pdf-form/pdf-form.js をもとにした、このページ専用のファイル。公開中のほかのページには影響しない
  * - 入力(組織名・お名前・メールアドレス)は、/partner-doc/ と同じフォーム(partner-doc-pdf)として /api/form に送る(CRM への登録と Slack の知らせのもと)
- * - Apps Script には送らない(自動メールと「資料ダウンロード」タブの記録は無い)。Apps Script がこのページをまだ知らず、お客さま向けの資料のメールを送ってしまうため
+ * - Apps Script にも送る(協業先の全件一覧の「資料ダウンロード」タブに記録し、ver2 のPDFのリンクを書いた自動メールを送る。saas の apps-script/pdf-form.gs)
  * - このファイルが読み込めないときは、リンクのとおり PDF がそのまま保存される
  */
 (function(){
+  // Apps Script のウェブアプリ(管理シートにつながっている「GA4の記録_自動更新」の pdf-form.gs)
+  var ENDPOINT='https://script.google.com/macros/s/AKfycbwBjcxTahp18GmyxEK5jrPaErXRM2NXMgt44lYaL2pH-Zq04qjmx8vGm9_O80l9tYcjvg/exec';
   var STORE_KEY='naus_lead';
   var PRIVACY_URL='https://www.naus.co.jp/2';
   var BOOKING=/^https:\/\/calendar\.app\.google\//;
@@ -128,7 +130,7 @@
   // ---- 入力画面 ----
   function renderForm(){
     clear(body);
-    body.appendChild(el('p','bk-text',P.companyLabel+'・'+P.nameLabel+'・メールアドレスをご入力ください。送信するとPDFの保存が始まります。'));
+    body.appendChild(el('p','bk-text',P.companyLabel+'・'+P.nameLabel+'・メールアドレスをご入力ください。送信するとPDFの保存が始まり、ご入力のメールアドレスにもPDFのリンクをお送りします。'));
     var form=el('form');
     form.noValidate=true;
     var lead=readLead();
@@ -199,10 +201,18 @@
     });
     if(first){first.focus();return;}
     writeLead({company:data.company,name:data.name,email:data.email});
+    send({company:data.company,name:data.name,email:data.email,hp:hpi.value,page:location.origin+location.pathname+location.search});
     sendForm(data,hpi.value);
     track('pdf_form_submit');
     download();
     renderDone();
+  }
+
+  // Apps Script に送る。返事は読まない(別のドメインなので読めない)。届かなくてもPDFは保存できる
+  function send(payload){
+    try{
+      fetch(ENDPOINT,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).catch(function(){});
+    }catch(e){}
   }
 
   // ---- Netlify のフォーム(crm-doc-pdf)にも送る ----
@@ -249,6 +259,7 @@
     var box=el('div','bk-done');
     box.appendChild(el('span','bk-check','✓'));
     box.appendChild(el('h3','bk-done-title','PDFの保存を始めました'));
+    box.appendChild(el('p','bk-text','ご入力いただいたメールアドレスにも、PDFのリンクをお送りします。'));
     var again=el('a','pf-again','保存が始まらないときは、こちらから保存してください');
     again.href=pdfHref;
     again.setAttribute('download',pdfName);
