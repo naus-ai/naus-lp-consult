@@ -17,6 +17,8 @@ export const FORMS = {
   'crm-doc-pdf': { title: '新しい資料請求（CRM 見直しの資料ページ）', company: 'company', phone: 'phone' },
   // パートナー向けの資料ページ(/partner-doc/)の「PDF で保存」。company は組織名。電話の欄はない
   'partner-doc-pdf': { title: '新しい資料請求（協業の資料ページ・パートナー）', company: 'company', phone: 'phone' },
+  // 士業の事務所への営業の資料ページ(/shigyo-app/)の「資料ダウンロード」。company は事務所名。電話の欄はない
+  'shigyo-app-pdf': { title: '新しい資料請求（士業向けの営業の資料ページ）', company: 'company', phone: 'phone' },
   // セミナー録画のフォーム（通常 LP・CRM 構築 LP の両方に同じフォームがある）
   'seminar-video': { title: '新しい動画視聴の登録（セミナー録画）', company: 'company', phone: 'phone' },
   // 毎週セミナーの申込（CRM構築 LP）。CRM の受付窓口には送らず、受け口から Slack に直接知らせる

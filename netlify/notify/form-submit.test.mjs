@@ -299,7 +299,7 @@ test('HTML：6つのフォームと資料ページの隠しフォームに via �
   }
 });
 
-for (const formName of ['crm-doc-pdf', 'partner-doc-pdf']) {
+for (const formName of ['crm-doc-pdf', 'partner-doc-pdf', 'shigyo-app-pdf']) {
   test(`受け口：資料ページの PDF の入力（${formName}）は、隠し欄に値があっても（ブラウザの自動入力）受付窓口に送る`, async (t) => {
     const log = setup(t);
     const res = await formSubmit(post({ 'form-name': formName, company: '架空株式会社', name: '架空 太郎', email: 'taro@example.test', 'bot-field': '自動入力の値' }, { headers: { Referer: `${SITE}/crm-doc/` } }), ctx());
