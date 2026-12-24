@@ -66,6 +66,7 @@ export function computeSlots({ now, busy = [], holidays = new Set(), cfg = BOOKI
     const p = jstDate(midnight, cfg);
     if (!cfg.weekdays.includes(p.dow)) continue;
     if (holidays.has(dayKey(midnight, cfg))) continue;
+    if ((cfg.closedDays || []).includes(dayKey(midnight, cfg).slice(5))) continue; // 種類ごとの休み（年末年始など）
 
     for (let t = open; t + cfg.slotMinutes <= close; t += cfg.stepMinutes) {
       const start = midnight + t * MIN;

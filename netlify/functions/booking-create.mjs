@@ -3,7 +3,8 @@
 // Googleカレンダーに予定を作る(Google Meetを自動発行し、申込者に招待メールを送る)
 // 予約が確定したら、Slack の #new-leads にも知らせる(社内向け。カレンダーの予定には入れない)
 // 予約の種類(source)：consult・shigyo ＝ 無料相談(30分)、meeting ＝ お打ち合わせ(45分。/meeting/ のページ。
-// 無料相談とは別のカレンダーに入れ、決まった人も招待する。google.mjs の readEnv)
+// 無料相談とは別のカレンダーに入れ、決まった人も招待する。google.mjs の readEnv)、
+// shigyo_app ＝ 士業の事務所への営業の無料相談(1時間。/shigyo-app/ と /shigyo-yoyaku/。専用のカレンダー)
 import { randomUUID } from 'node:crypto';
 import {
   decideMode, json, sameOrigin, rateLimited, validateBooking, availableSlots, mockBook, BOOKING,
@@ -40,9 +41,13 @@ async function notifyIntake(v, slot, route, created, referrer, receivedAt) {
       message: v.message,
     };
     for (const key of SOURCE_KEYS) fields[key] = v[key];
+    if (v.deck_code) fields.deck_code = v.deck_code; // 士業の資料リンクの符号(shigyo_app だけ)
     const delivered = await sendToIntake({ kind: 'booking', id: String(created.id), page: referrer || '', fields }, process.env, fetch, Date.now, BOOKING_INTAKE_TIMEOUT_MS);
     if (delivered) return;
-    await postToSlack(buildBookingMessage({ ...v, start: slot.start, end: slot.end, referrer }, receivedAt, { fallback: true }), BOOKING_FALLBACK_SLACK_TIMEOUT_MS);
+    await postToSlack(buildBookingMessage({ ...v, start: slot.start, end: slot.end, referrer }, receivedAt, {
+      fallback: true,
+      mentions: v.source === 'shigyo_app' ? process.env.SHIGYO_APP_SLACK_MENTIONS : '',
+    }), BOOKING_FALLBACK_SLACK_TIMEOUT_MS);
   } catch {
     console.error('予約の知らせを送れませんでした');
   }

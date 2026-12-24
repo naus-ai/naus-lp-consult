@@ -20,8 +20,11 @@
   }
   // お打ち合わせの予約ページ(/meeting/)。45分の枠で、予定の題・欄の名前が無料相談と違う
   var IS_MEETING=/^\/meeting(\/|$)/.test(location.pathname);
-  var SOURCE=IS_MEETING?'meeting':location.pathname.indexOf('/shigyo')===0?'shigyo':'consult';
+  // 士業の事務所への営業: 資料ページ(/shigyo-app/ 以下)と予約ページ(/shigyo-yoyaku/)。1時間の枠。士業 LP(/shigyo/)とは別の種類
+  var IS_SHIGYO_APP=/^\/shigyo-(app|yoyaku)(\/|$)/.test(location.pathname);
+  var SOURCE=IS_MEETING?'meeting':IS_SHIGYO_APP?'shigyo_app':location.pathname.indexOf('/shigyo')===0?'shigyo':'consult';
   if(IS_MEETING)API_SLOTS+='?kind=meeting'; // 空き枠は、お打ち合わせの長さ・受付時間で出す
+  if(IS_SHIGYO_APP)API_SLOTS+='?kind=shigyo_app';
   // フォーム営業用の資料ページ(/shigyo/material/)。計測のpage_typeで区別するだけで、予約の内容は他のページと同じ
   var IS_MATERIAL=/^\/shigyo\/material\/?$/.test(location.pathname);
   // CRM構築LP(/crm/ 以下)。予約の内容は通常LPと同じ(source は consult)で、計測の lp_type だけ crm にして区別する
@@ -31,11 +34,11 @@
   // /crm/ 以下と /crm-doc/ の予約は、先の日付まで選べる(日数は受付処理側の DAYS_AHEAD_VARIANTS で決める。予定の題と同じ目印)
   if(IS_CRM||/^\/crm-doc(\/|$)/.test(location.pathname))API_SLOTS+='?variant=crm_doc';
   // 予約画面の見出し。お打ち合わせのページは専用、CRM構築LP(/crm/ 以下)だけ「無料診断」
-  var TITLE_TEXT=IS_MEETING?'お打ち合わせ(45分・オンライン)のご予約':IS_CRM?'無料診断(30分・オンライン)のご予約':'無料相談(30分・オンライン)のご予約';
-  var COMPANY_LABEL=IS_MEETING?'組織名':SOURCE==='shigyo'?'事務所名':'会社名';
+  var TITLE_TEXT=IS_MEETING?'お打ち合わせ(45分・オンライン)のご予約':IS_SHIGYO_APP?'無料相談(1時間・オンライン)のご予約':IS_CRM?'無料診断(30分・オンライン)のご予約':'無料相談(30分・オンライン)のご予約';
+  var COMPANY_LABEL=IS_MEETING?'組織名':SOURCE==='shigyo'||IS_SHIGYO_APP?'事務所名':'会社名';
   var MESSAGE_LABEL=IS_MEETING?'お打ち合わせで話したいこと':'相談したい内容';
   // 日時を選ぶ画面の上に出す「無料相談の内容」。営業資料ページ(/crm-doc/)・お打ち合わせのページには出さない
-  var CONSULT_ITEMS=(/^\/crm-doc\/?$/.test(location.pathname)||IS_CRM||IS_MEETING)?null:[
+  var CONSULT_ITEMS=(/^\/crm-doc\/?$/.test(location.pathname)||IS_CRM||IS_MEETING||IS_SHIGYO_APP)?null:[
     SOURCE==='shigyo'?'・今の事務所の仕事の流れを伺い、業務の棚卸しの進め方をご相談。（AI活用の土台になる大切な工程です）':'・今の仕事の流れを伺い、業務の棚卸しの進め方をご相談。（AI活用の土台になる大切な工程です）',
     '・AIに任せられそうな作業の見立て。',
     '・実際のAI活用に向けた、弊社の関わり方と支援内容のご説明。',
@@ -86,7 +89,7 @@
   // 保存先は商品(ページのまとまり)ごと: /shigyo/ 以下は naus_source_shigyo、/crm/ 以下と /crm-doc/ は naus_source_crm、/meeting/ は naus_source_meeting、それ以外は naus_source_consult(source-fields.js と同じ決まり。読み込みの順が決まらないため、関数は共有せず両方に書く)
   // 読むだけで、書き換え・消去はしない(保存の決まりは source-fields.js のとおり。30日を過ぎたものは無いものとして扱う)。古い naus_source は読まない
   function sourceKey(p){
-    return /^\/shigyo(\/|$)/.test(p)?'naus_source_shigyo':/^\/(crm|crm-doc)(\/|$)/.test(p)?'naus_source_crm':/^\/meeting(\/|$)/.test(p)?'naus_source_meeting':'naus_source_consult';
+    return /^\/shigyo(\/|$)/.test(p)?'naus_source_shigyo':/^\/(crm|crm-doc)(\/|$)/.test(p)?'naus_source_crm':/^\/meeting(\/|$)/.test(p)?'naus_source_meeting':/^\/shigyo-(app|yoyaku)(\/|$)/.test(p)?'naus_source_shigyo_app':'naus_source_consult';
   }
   var SOURCE_STORE=sourceKey(location.pathname);
   var SOURCE_TTL=30*DAY;
@@ -99,12 +102,18 @@
     }catch(e){return {};}
   }
 
+  // 士業の資料リンクの符号(4文字)。資料ページならパス(/shigyo-app/k7mq/)、予約ページなら ?d=k7mq から読む。無ければ空
+  function deckCode(){
+    var m=/^\/shigyo-app\/([a-z0-9]{4})(\/|$)/i.exec(location.pathname)||/[?&]d=([a-z0-9]{4})(&|$)/i.exec(location.search);
+    return m?m[1].toLowerCase():'';
+  }
+
   // 計測: GTMへ送るイベント(dataLayer)。個人情報(氏名・メール・電話・会社名・相談内容)は載せない
   function track(event,params){
     try{
       var p=location.pathname;
       var d={event:event,lp_type:IS_CRM?'crm':SOURCE,
-        page_type:IS_MEETING?'meeting':/\/crm\/seminar/.test(p)?'crm_seminar':/\/crm-doc/.test(p)?'crm_doc':/\/shigyo\/material/.test(p)?'form_sales':/contact-thanks/.test(p)?'contact_thanks':/\/thanks/.test(p)?'thanks':/\/document/.test(p)?'document':'lp'};
+        page_type:IS_MEETING?'meeting':IS_SHIGYO_APP?(/^\/shigyo-app/.test(p)?'shigyo_app':'shigyo_yoyaku'):/\/crm\/seminar/.test(p)?'crm_seminar':/\/crm-doc/.test(p)?'crm_doc':/\/shigyo\/material/.test(p)?'form_sales':/contact-thanks/.test(p)?'contact_thanks':/\/thanks/.test(p)?'thanks':/\/document/.test(p)?'document':'lp'};
       if(st.mock)d.is_mock=true;
       if(params)for(var k in params)d[k]=params[k];
       (window.dataLayer=window.dataLayer||[]).push(d);
@@ -539,6 +548,7 @@
     var lead=readLead();
     var data={source:SOURCE,start:st.selected.iso,message:ta.value.trim(),website:hpi.value};
     if(IS_CRM_SEMINAR)data.route='crm_seminar';
+    if(IS_SHIGYO_APP)data.deck_code=deckCode();
     if(IS_CRM||/^\/crm-doc(\/|$)/.test(location.pathname))data.title_variant='crm_doc';
     var first=null;
     FIELDS.forEach(function(f){

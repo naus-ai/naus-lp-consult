@@ -21,7 +21,16 @@ export const BOOKING = {
 //            calendar: 'meeting' … 無料相談とは別のカレンダーを使う（環境変数 MEETING_CALENDAR_ID・MEETING_GUEST_EMAILS。google.mjs の readEnv）
 export const KIND_SETTINGS = {
   meeting: { slotMinutes: 45, stepMinutes: 30, dayEnd: '18:00', bufferMinutes: 0, minLeadHours: 24, maxDaysAhead: 60, calendar: 'meeting' },
+  // shigyo_app … 士業の事務所への営業（資料 /shigyo-app/ と予約ページ /shigyo-yoyaku/）の無料相談。1時間・始まりは30分ごと・最後の枠は 17:00〜18:00。
+  //              前後のあけ時間なし・24時間前で締め切り・60日先まで・年末年始は休み。カレンダーは専用（SHIGYO_APP_CALENDAR_ID・SHIGYO_APP_GUEST_EMAILS）
+  shigyo_app: {
+    slotMinutes: 60, stepMinutes: 30, dayEnd: '18:00', bufferMinutes: 0, minLeadHours: 24, maxDaysAhead: 60, calendar: 'shigyo_app',
+    closedDays: ['12-29', '12-30', '12-31', '01-01', '01-02', '01-03'], // 毎年休む日（月-日）
+  },
 };
+
+// 士業の事務所への営業の予約に付ける目印。CRM のキャンペーン「士業向けの営業」の utm_campaign と同じ値にする
+export const SHIGYO_APP_CAMPAIGN = 'shigyo_eigyo';
 
 // 予約できる先の日付(maxDaysAhead)だけを変えるページの区別。目印は予定の題と同じ(TITLE_VARIANTS の crm_doc = /crm/ 以下と /crm-doc/)。
 // 通常のLPの無料相談(consult。空き枠の API では kind なし)のときだけ使う。ここにある値だけを受け付け、無ければ BOOKING のまま
@@ -44,6 +53,7 @@ export const TITLES = {
   consult: '【ゼロからAI Academy無料相談】{company} {name}様',
   shigyo: '【ゼロからAI Academy無料相談】{company} {name}様',
   meeting: '【naus】お打ち合わせ {company} {name}様',
+  shigyo_app: '【naus】無料相談 {company} {name}様',
 };
 
 // 予定タイトルだけを変えるページの区別(通常のLPの予約=consult のときだけ使う。ここにある値だけを受け付け、無ければ上の TITLES のまま)。
@@ -62,6 +72,7 @@ export const COMPANY_LABELS = {
   consult: '会社名',
   shigyo: '事務所名',
   meeting: '組織名',
+  shigyo_app: '事務所名',
 };
 
 // 予定の説明欄で、自由に書く欄の項目名（ここに無い種類は「相談内容」）

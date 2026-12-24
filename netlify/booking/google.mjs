@@ -42,16 +42,22 @@ function guestEmails(v) {
 //  meeting … お打ち合わせ。MEETING_CALENDAR_ID と MEETING_GUEST_EMAILS の人が全員空いている枠だけ出し、
 //            予定は MEETING_CALENDAR_ID に入れて、MEETING_GUEST_EMAILS の人も招待する。
 //            MEETING_CALENDAR_ID が無ければ、無料相談のカレンダーには入れず、鍵がないのと同じに扱う
+//  shigyo_app … 士業の事務所への営業の無料相談。SHIGYO_APP_CALENDAR_ID と SHIGYO_APP_GUEST_EMAILS で、meeting と同じ決まり
 // calendarIds：空きを見るカレンダー（予定を入れるカレンダーと、一緒に招待する人）
+const OWN_CALENDARS = {
+  meeting: ['MEETING_CALENDAR_ID', 'MEETING_GUEST_EMAILS'],
+  shigyo_app: ['SHIGYO_APP_CALENDAR_ID', 'SHIGYO_APP_GUEST_EMAILS'],
+};
 export function readEnv(env = process.env, calendar = '') {
   const keys = {
     clientId: env.GOOGLE_CLIENT_ID || '',
     clientSecret: env.GOOGLE_CLIENT_SECRET || '',
     refreshToken: env.GOOGLE_REFRESH_TOKEN || '',
   };
-  if (calendar === 'meeting') {
-    const calendarId = env.MEETING_CALENDAR_ID || '';
-    const guests = guestEmails(env.MEETING_GUEST_EMAILS).filter((g) => g !== calendarId);
+  if (Object.hasOwn(OWN_CALENDARS, calendar)) {
+    const [idKey, guestsKey] = OWN_CALENDARS[calendar];
+    const calendarId = env[idKey] || '';
+    const guests = guestEmails(env[guestsKey]).filter((g) => g !== calendarId);
     return { ...keys, calendarId, guests, calendarIds: calendarId ? [calendarId, ...guests] : [] };
   }
   const calendarId = env.BOOKING_CALENDAR_ID || '';
