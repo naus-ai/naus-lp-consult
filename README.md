@@ -35,3 +35,9 @@
 - `netlify/functions/booking-create.mjs`：予約の画面で無料相談の予約が確定したら（Google カレンダーに予定ができたら）、同じ `#new-leads` に、何経由か・取引先・取引先責任者・メール・電話・予約の日時・受け付けた日時・内容・流入元・予約したページを知らせる。流入元は、フォームの隠し項目と同じ7つ（utm_source・utm_medium・utm_campaign・utm_content・utm_term・landing_page・referrer_host。`assets/source-fields/source-fields.js` がこのブラウザに30日間覚えたもの）を、予約の画面が一緒に送り、サーバーで形と長さを確かめてから「項目名：値」で載せる（合わないものは（未記入）。予約は止めない）。何経由か（資料請求のあと・問い合わせのあと など）とページは、予約したページの URL（この LP のページのときだけ）から決める。仮の予約や、入力の不備・枠が埋まっていたときは知らせない。Slack に送れなくても、予約の結果は変わらない。カレンダーの予定（お客様に招待が届く）には載せない
 - 送り先の鍵は Netlify の環境変数 `SLACK_WEBHOOK_URL`（秘密）。Slack のアプリ「New Leads」の Incoming Webhook の URL。コードには置かない
 - テスト（文の作り方・Slack への送り方・関数から知らせる流れ）：`node --test netlify/notify/*.test.mjs`
+
+## 士業の事務所への営業の資料（/shigyo-app/ 以下）
+- `shigyo-app/<符号>/index.html`：事務所ごとの資料ページ（noindex）。符号は4文字で、士業（税理士・社労士・行政書士）に合う資料が開く。事務所名や宛先は、このリポジトリに入れない
+- ページは手で直さない。営業の作業フォルダにある `作る.py` が、資料の画像と符号の一覧から全部を作り直す
+- `shigyo-app/keisoku.js`：見ていた時間・ページごとの秒数・止まったページを、符号と数字だけで Apps Script に送る（Cookie は使わない）。`ENDPOINT` が空のあいだは送らない。`?test=1` を付けて開くと記録しない
+- 動作確認用の符号：`tx01`（税理士）・`sr01`（社労士）・`gy01`（行政書士）・`k7mq`（税理士）
