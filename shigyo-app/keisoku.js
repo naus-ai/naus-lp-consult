@@ -1,7 +1,7 @@
 // 資料の計測：開いた回数・見ていた時間・ページごとの秒数・最後に見ていたページ。
 // 送るのは符号（4文字）と数字だけ。Cookie などには何も残さない。URL に ?test=1 を付けると記録しない
 (function(){
-  var ENDPOINT=''; // 記録先（Apps Script のウェブアプリのURL）。空のあいだは送らない
+  var ENDPOINT='https://script.google.com/macros/s/AKfycbxL4HrauP6c4dbuciX8O2iYx9FhBvtIOrtzU6AN0JuctBv6erxLU3-iHpnPpvIWjkUQ/exec'; // 記録先（Apps Script のウェブアプリのURL）。空のあいだは送らない
   var list=document.querySelector('[data-slides]');
   if(!list)return;
   var slides=[].slice.call(list.children),code=list.getAttribute('data-code');
