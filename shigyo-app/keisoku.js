@@ -62,6 +62,11 @@
     else{lastTick=lastMove=Date.now();}
   });
   window.addEventListener('pagehide',send);
+  // 予約画面の準備ができる前に予約ボタンを押した人には、準備ができたところで開く
+  window.addEventListener('load',function(){
+    var b=document.querySelector('a[href="#booking"]');
+    if(location.hash==='#booking'&&b&&!document.querySelector('.bk-overlay'))b.click();
+  });
   track('viewer_open',{page_count:slides.length});
   setInterval(tick,TICK);
 })();
