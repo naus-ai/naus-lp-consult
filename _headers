@@ -19,6 +19,8 @@
 
 /shigyo-app/files/*
   Content-Disposition: attachment
+  Cache-Control: public, max-age=600
+  Netlify-CDN-Cache-Control: public, durable, max-age=31536000
 
 # 資料の画像は、中身が変わると名前も変わるので、一度読んだものを使い回してよい
 /shigyo-app/slides/*

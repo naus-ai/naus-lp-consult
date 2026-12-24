@@ -125,6 +125,7 @@
     prevOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
     overlay.hidden=false;
+    prefetchPdf();
     isOpen=true;
     dialog.focus();
     track('pdf_form_open');
@@ -262,6 +263,17 @@
     }catch(e){}
   }
   // ---- /Netlify のフォーム ----
+
+  // 士業の資料: 入力しているあいだに PDF をブラウザに読んでおき、送信したらすぐ保存できるようにする。
+  // 保存は今までどおりリンクで行い、ブラウザに残った同じファイルが使われる(_headers の Cache-Control)。失敗しても何も変えない
+  var prefetched=false;
+  function prefetchPdf(){
+    if(!P.deckCode||prefetched)return;
+    prefetched=true;
+    try{
+      fetch(pdfHref).then(function(r){if(!r.ok)throw 0;return r.blob();}).catch(function(){prefetched=false;});
+    }catch(e){prefetched=false;}
+  }
 
   function download(){
     var a=document.createElement('a');
