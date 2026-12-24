@@ -23,7 +23,10 @@
   var PROFILES={
     crm:{companyLabel:'会社名',nameLabel:'氏名',formName:'crm-doc-pdf',sourceFields:true,sendCode:true,pageType:'crm_doc'},
     partner:{companyLabel:'組織名',nameLabel:'お名前',formName:'partner-doc-pdf',sourceFields:false,sendCode:false,pageType:'partner_doc',
-      meeting:{href:'/meeting/',label:'打ち合わせを予約する（45分・オンライン）'}}
+      meeting:{href:'/meeting/',label:'打ち合わせを予約する（45分・オンライン）'}},
+    // 士業の事務所への営業の資料(/shigyo-app/符号/)。自動メールは送らない(noMail)。どの資料からかは、URLの4文字(deck_code)で送る
+    shigyo:{companyLabel:'事務所名',nameLabel:'お名前',formName:'shigyo-app-pdf',sourceFields:false,sendCode:false,noMail:true,deckCode:true,pageType:'shigyo_app',lpType:'shigyo',
+      title:'資料をダウンロードする',submitLabel:'送信してダウンロードする',bookingLabel:'無料相談を予約する（1時間・オンライン）'}
   };
   var ERR={required:'入力してください',invalid_email:'メールアドレスの形式をご確認ください'};
 
@@ -61,7 +64,7 @@
   // 計測: GTMへ送るイベント(dataLayer)。個人情報(会社名・氏名・メール)は載せない
   function track(event,params){
     try{
-      var d={event:event,lp_type:'consult',page_type:P.pageType};
+      var d={event:event,lp_type:P.lpType||'consult',page_type:P.pageType};
       if(params)for(var k in params)d[k]=params[k];
       (window.dataLayer=window.dataLayer||[]).push(d);
     }catch(e){}
@@ -86,7 +89,7 @@
     dialog.setAttribute('aria-labelledby','pf-title');
     dialog.tabIndex=-1;
     var head=el('div','bk-head');
-    var title=el('h2','bk-title','資料をPDFで保存する');
+    var title=el('h2','bk-title',P.title||'資料をPDFで保存する');
     title.id='pf-title';
     var x=el('button','bk-close','×');
     x.type='button';
@@ -141,7 +144,7 @@
   // ---- 入力画面 ----
   function renderForm(){
     clear(body);
-    body.appendChild(el('p','bk-text',P.companyLabel+'・'+P.nameLabel+'・メールアドレスをご入力ください。送信するとPDFの保存が始まり、ご入力のメールアドレスにもPDFのリンクをお送りします。'));
+    body.appendChild(el('p','bk-text',P.companyLabel+'・'+P.nameLabel+'・メールアドレスをご入力ください。送信するとPDFの保存が始まり'+(P.noMail?'ます。':'、ご入力のメールアドレスにもPDFのリンクをお送りします。')));
     var form=el('form');
     form.noValidate=true;
     var lead=readLead();
@@ -173,7 +176,7 @@
     form.appendChild(box);
 
     var act=el('div','bk-actions');
-    var go=el('button','bk-primary','送信してPDFを保存する');
+    var go=el('button','bk-primary',P.submitLabel||'送信してPDFを保存する');
     go.type='submit';
     act.appendChild(go);
     form.appendChild(act);
@@ -223,6 +226,7 @@
 
   // Apps Script に送る。返事は読まない(別のドメインなので読めない)。届かなくてもPDFは保存できる
   function send(payload){
+    if(P.noMail)return;
     try{
       fetch(ENDPOINT,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).catch(function(){});
     }catch(e){}
@@ -240,6 +244,7 @@
     p.set('company',data.company);
     p.set('name',data.name);
     p.set('email',data.email);
+    if(P.deckCode)p.set('deck_code',(location.pathname.match(/^\/shigyo-app\/([a-z0-9]{4})(?:\/|$)/)||['',''])[1]);
     if(!P.sourceFields)return p;
     NF_SOURCE.forEach(function(k){
       var el=formEl&&formEl.elements?formEl.elements.namedItem(k):null;
@@ -272,7 +277,7 @@
     var box=el('div','bk-done');
     box.appendChild(el('span','bk-check','✓'));
     box.appendChild(el('h3','bk-done-title','PDFの保存を始めました'));
-    box.appendChild(el('p','bk-text','ご入力いただいたメールアドレスにも、PDFと資料ページのリンクをお送りします。'));
+    if(!P.noMail)box.appendChild(el('p','bk-text','ご入力いただいたメールアドレスにも、PDFと資料ページのリンクをお送りします。'));
     var again=el('a','pf-again','保存が始まらないときは、こちらから保存してください');
     again.href=pdfHref;
     again.setAttribute('download',pdfName);
@@ -288,7 +293,7 @@
       m.addEventListener('click',function(){track('cta_click',{cta_location:'pdf_form'});});
       act.appendChild(m);
     }else if(top&&(BOOKING.test(top.href)||top.getAttribute('href')==='#booking')&&window.nausBooking){
-      var b=el('button','bk-primary','無料相談を予約する（30分・オンライン）');
+      var b=el('button','bk-primary',P.bookingLabel||'無料相談を予約する（30分・オンライン）');
       b.type='button';
       b.addEventListener('click',function(){
         var href=top.href;

@@ -16,20 +16,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="description" content="税理士事務所専用のアプリを、Claude Codeで自分たちの手で作るためのご案内です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/booking/booking.css">
+<link rel="preload" as="image" type="image/avif" imagesrcset="/shigyo-app/slides/c6670a687ff8-828.avif 828w, /shigyo-app/slides/c6670a687ff8-1440.avif 1440w, /shigyo-app/slides/c6670a687ff8-1920.avif 1920w" imagesizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px" fetchpriority="high">
+<!-- 字体と予約画面の見た目は、資料の表示を待たせないように後から読む -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/booking/booking.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/pdf-form/pdf-form.css" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Sans JP',sans-serif;color:#16213a;background:#fff;line-height:1.7}
+body{font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;color:#16213a;background:#fff;line-height:1.7}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-header{border-bottom:1px solid #e6ebf0}
+header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e6ebf0}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
 .brand{font-weight:700;font-size:18px;color:#16213a;text-decoration:none;white-space:nowrap}
 .cta{display:inline-block;background:#0b47a1;color:#fff;font-weight:700;font-size:16px;text-decoration:none;padding:10px 22px;border-radius:999px}
 .cta:hover{opacity:.9}
+.btns{display:flex;gap:10px}
+.btns .cta{border:2px solid #0b47a1;padding:8px 20px;white-space:nowrap}
+.btns .sub{background:#fff;color:#0b47a1}
 .slides{padding:20px 0 8px;display:grid;gap:20px}
 .slide{position:relative}
-.slide img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #e6ebf0;background:#f4f4f4}
+.slide img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #e6ebf0;background:#f4f4f4 center/cover no-repeat}
 .spot{position:absolute;display:block;border-radius:12px}
 a:focus-visible{outline:3px solid #e46a1f;outline-offset:2px}
 .bottom{background:#e4ecf8;border-radius:16px;padding:28px 20px;margin:24px 0 40px;text-align:center}
@@ -38,36 +44,43 @@ a:focus-visible{outline:3px solid #e46a1f;outline-offset:2px}
 .pdf{display:block;margin-top:16px;color:#0b47a1;font-weight:700;font-size:15px}
 footer{border-top:1px solid #e6ebf0;padding:20px 0 32px;font-size:13px;color:#567595}
 footer a{color:#567595}
-@media(max-width:640px){.wrap{padding:0 10px}.slides{gap:12px;padding-top:12px}.slide img{border-radius:6px}.brand{font-size:16px}.cta{font-size:14px;padding:9px 16px}}
+@media(max-width:640px){.wrap{padding:0 10px}.slides{gap:12px;padding-top:12px}.slide img{border-radius:6px}.brand{font-size:16px}.cta{font-size:14px;padding:9px 16px}header .wrap{min-height:54px;gap:8px}.brand{font-size:14px}.btns{gap:6px}.btns .cta{font-size:12px;padding:6px 10px}}
 </style>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KH89TTSH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<header><div class="wrap"><a class="brand" href="https://ai.naus.co.jp/">株式会社naus</a><a class="cta" href="#booking">無料相談を予約</a></div></header>
+<header><div class="wrap"><a class="brand" href="https://ai.naus.co.jp/">株式会社naus</a><div class="btns"><a class="cta sub" id="pdf-download" data-pdf-form="shigyo" href="/shigyo-app/files/naus-tax.pdf" download="株式会社naus_税理士事務所専用アプリのご案内.pdf">資料ダウンロード</a><a class="cta" id="cta-top" href="#booking">無料相談を予約</a></div></div></header>
 <main class="wrap">
   <section class="slides" aria-label="資料" data-slides data-code="5bab" data-kind="tax">
-    <div class="slide"><img src="/shigyo-app/slides/c6670a687ff8.webp" alt="表紙：税理士事務所専用のアプリを自分たちの手で（株式会社naus）" width="1920" height="1080"></div>
-    <div class="slide"><img src="/shigyo-app/slides/7cfc9fa3e4c2.webp" alt="税理士事務所のお悩み" width="1920" height="1080"></div>
-    <div class="slide"><img src="/shigyo-app/slides/4797ee2d895f.webp" alt="自分たち専用のアプリを作りませんか：困りごとを話す、日本語で頼んで作る、専用のアプリが完成" width="1920" height="1080" loading="lazy"></div>
-    <div class="slide"><img src="/shigyo-app/slides/c4b70b7fb7a9.webp" alt="完成イメージ1：資料の回収と申告の進み具合（架空のデータ）" width="1920" height="1080" loading="lazy"></div>
-    <div class="slide"><img src="/shigyo-app/slides/0238106d2601.webp" alt="完成イメージ2：繁忙期の仕事の割りふり（架空のデータ）" width="1920" height="1080" loading="lazy"></div>
-    <div class="slide"><img src="/shigyo-app/slides/3741b5046806.webp" alt="完成イメージ3：領収書・通帳の読み取りと入力の下書き（架空のデータ）" width="1920" height="1080" loading="lazy"></div>
-    <div class="slide"><img src="/shigyo-app/slides/15e3f7dbbb36.webp" alt="導入事例：社労士・行政書士事務所さま。AI研修、一緒に作る、お渡し。アプリの例は給与のチェック、社会保険の手続き、顧問先からの連絡" width="1920" height="1080" loading="lazy"></div>
-    <div class="slide"><img src="/shigyo-app/slides/d39b7b033717.webp" alt="自分たちで作れるようになるまで伴走：業務を聞く、一緒に作る、自分で直す、次を自分で作る" width="1920" height="1080" loading="lazy"></div>
-    <div class="slide"><img src="/shigyo-app/slides/fa4b71045f07.webp" alt="nausと作るメリット：小さな変更も自分たちで直せる。開発会社に依頼する場合との違い" width="1920" height="1080" loading="lazy"></div>
-    <div class="slide"><img src="/shigyo-app/slides/032669bd463c.webp" alt="nausと作るメリット：1つの業務から安く始められる。まず1つ作る 30万円から、続けて育てる 月15万円から（税抜）" width="1920" height="1080" loading="lazy"></div>
-    <div class="slide"><img src="/shigyo-app/slides/0d688f30728f.webp" alt="無料相談 1時間・オンライン：いまの業務を伺い、画面をお見せし、進め方をご提案します" width="1920" height="1080" loading="lazy"><a class="spot" href="#booking" aria-label="無料相談を予約する" style="left:50.5%;top:27.9%;width:42.8%;height:45.5%"></a></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/c6670a687ff8-828.avif 828w, /shigyo-app/slides/c6670a687ff8-1440.avif 1440w, /shigyo-app/slides/c6670a687ff8-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/c6670a687ff8.webp" alt="表紙：税理士事務所専用のアプリを自分たちの手で（株式会社naus）" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRvAAAABXRUJQVlA4IOQAAAAwBQCdASogABIAPu1kq06ppaQiKA1RMB2JZgC06ywYYBv2LrfrLI5uaOg457UmTxt1gAD+92iWqQ8Blj9X5AjCZNoV/jpV6tgbpQ40zwvFNjlVVxj7UIrAjbtNvl0X2WlpBOSFzVH44NFi8zndn58o6P+VZDCcNg/+R/KySRFHG+n4PYsSfoV+vwdv3XEUVgoa5JsU6trFZYGNpxvrHHn5x9d+fp31Ar834C+fsk0U/6bXrtbUPU4qCeWIotSPOwlgXsXkO/9QOmksVbsDhdUDx2dj6rh4fjKH+LmBoLrEo2wAAAA=)" fetchpriority="high"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/7cfc9fa3e4c2-828.avif 828w, /shigyo-app/slides/7cfc9fa3e4c2-1440.avif 1440w, /shigyo-app/slides/7cfc9fa3e4c2-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/7cfc9fa3e4c2.webp" alt="税理士事務所のお悩み" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADQBACdASogABIAPu1kqE2ppaOiMAgBMB2JZwDMWy5ZtHliGm0nWLY7u9Yz2i5AAAD+6xr/F/8fAZ2Ed/jWsUsFBNVzPxj5FgMPR9dPLsd+x1C+xU0xAAhgayI8wKF/1srdQPxzQwAjBX5rI2g/SJ8BNIlGxDh2+AY/LO9/MpLvby0AAAA=)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/4797ee2d895f-828.avif 828w, /shigyo-app/slides/4797ee2d895f-1440.avif 1440w, /shigyo-app/slides/4797ee2d895f-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/4797ee2d895f.webp" alt="自分たち専用のアプリを作りませんか：困りごとを話す、日本語で頼んで作る、専用のアプリが完成" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAABQBQCdASogABIAPu1oq08ppiOiMBgIATAdiWMAvOGNA1o6/UVb6nI8NclXExgxwPdvAAAA/vCENx411p4gr9z5t0/WIVgW8aCw6CIG11CR9xzQzI+1z1HFpdC/Csp8ypy/TiBQSIHIAI/QzDeQYlm83ONecdBZzzjpM0Qb2vpplVDbXsJjN58vUY2zz78WC3MhyZwkxZ/DZgZb/es8DJWl6SzD/0trfvdBlNwz9rzhSOi3yiw4yAsNwvANyMAA)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/c4b70b7fb7a9-828.avif 828w, /shigyo-app/slides/c4b70b7fb7a9-1440.avif 1440w, /shigyo-app/slides/c4b70b7fb7a9-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/c4b70b7fb7a9.webp" alt="完成イメージ1：資料の回収と申告の進み具合（架空のデータ）" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRugAAABXRUJQVlA4INwAAABwBQCdASogABIAPu1orE+ppiQiMBgIATAdiWMAtsndCnpC4zWN30v45DN7LOeau6ORrkAAAP7YGEwtw+1KKPhASNbXX1BIKbaqS6WOJP08O5IsKaJD8MVwl1sNSSV2FRfsLFtdEqVbj+bQc866EGxpXbTy14sFLIr3LGd5S42A/wj6gMWf6ivBcz5Uqb8lp3O7M40vVt6jB7FseHRX/eVuP9rzOnW4xlRsTl2p748bKhD7gu0djuyxGZGA5WbbYNkyqsda3d3N6JYA2t37MblKl3ojmjBvFWkeAAAA)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/0238106d2601-828.avif 828w, /shigyo-app/slides/0238106d2601-1440.avif 1440w, /shigyo-app/slides/0238106d2601-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/0238106d2601.webp" alt="完成イメージ2：繁忙期の仕事の割りふり（架空のデータ）" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRuAAAABXRUJQVlA4INQAAADQBACdASogABIAPu1orE8ppiQiMBgIATAdiWMAADFpSzv/PStqaKQnv8K0zKxLAAD+4lDYbl1+kp8deVbYH2rbaUgajnLLMpZheAUwwuuurkxQs1Jzg1yDLihKdd7Vf6k7XS/wG9COnl30RJjSttMzAgo3Tr7FYpuuRzvQqyrGK/qyxOdT8fdyAynQBsTVvQ2pdPNzUldkrw3fm4C2F01neXBShHPMOKHRHMLn177HkRJPzv1fSWzYOJiAw9MaZUQYjAxYAo+Yg3/p1HV6SB538IAAAA==)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/3741b5046806-828.avif 828w, /shigyo-app/slides/3741b5046806-1440.avif 1440w, /shigyo-app/slides/3741b5046806-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/3741b5046806.webp" alt="完成イメージ3：領収書・通帳の読み取りと入力の下書き（架空のデータ）" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAAAwBQCdASogABIAPu1qq08ppiOiMBgIATAdiWMACBYulQ4FpeGYSL8VvDrjP0C7SEacoAD+4lA5EUqHVDpqmMJc+T0souwQJGGRyCPK14ZAp0mT5ygo9vDagZsK9Wy32Zfj7FHFykAuqpTN+yZfQkLNjtpCW/4EgMcHmEJv54Pr9fPvtx4Y2e/ku7Jco496ezXXxG3fhjX9jGUnCSilzu35bAKxxYOUxuFiBZOvNwQfp3f0gMBeREk/O/VsGeDbiqatm0KfBYXfpq6FaUwZNa+LNcH9/uI98AAAAA==)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/15e3f7dbbb36-828.avif 828w, /shigyo-app/slides/15e3f7dbbb36-1440.avif 1440w, /shigyo-app/slides/15e3f7dbbb36-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/15e3f7dbbb36.webp" alt="導入事例：社労士・行政書士事務所さま。AI研修、一緒に作る、お渡し。アプリの例は給与のチェック、社会保険の手続き、顧問先からの連絡" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAAAwBQCdASogABIAPu1qqk8ppiOiMBgIATAdiUAXYGWDDADXB5qCsdAJKQIefduSr9+x6AD+2BdGfgHWM0ke2ajsSDyEMJmU5Lu6MJrSh2GNS7mX4TMRqjwnO8/Q914MnCXUfoVyIg7kNadVY/A1B8JQ9re8XMPN1kf/ne/ofxxl6V41IKMYGon+qDHovIQK8rzn8sqFDKYtku1ByqBm4zvCN3yNmdQaTjQJwAAA)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/d39b7b033717-828.avif 828w, /shigyo-app/slides/d39b7b033717-1440.avif 1440w, /shigyo-app/slides/d39b7b033717-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/d39b7b033717.webp" alt="自分たちで作れるようになるまで伴走：業務を聞く、一緒に作る、自分で直す、次を自分で作る" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAACQBACdASogABIAPu1qrFEppaQiqAqpMB2JZgDDcDT0deuYNzNEliqtfN9+7gAA/vP1fXaoUNFKiuiqZq/cM2Q2/7VhxHRA/OuBaBlfZGdQZ4Lum7m/NdHFtwDppgc4RJQfKgW0/1KA3BY1Egc+PXrJ1lH3LQB8TzLW3xyLzAzZRJ+/ACqY6/g8Jr3WKVivolj1bH1cCnWoIgipXX7vUcvwmZiUzTvbIuL6j7T4kJ9IbUOq4IWV/u4AAAA=)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/fa4b71045f07-828.avif 828w, /shigyo-app/slides/fa4b71045f07-1440.avif 1440w, /shigyo-app/slides/fa4b71045f07-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/fa4b71045f07.webp" alt="nausと作るメリット：小さな変更も自分たちで直せる。開発会社に依頼する場合との違い" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAABwBQCdASogABIAPu1kqU2ppaOiMAgBMB2JZADA3y6BvdTMGliK+iRZx8rpHxn+t/fXaq3AAP7rHMu1EuWCOokJQK1QgEoyfHBcuJCdBDmCuDGOkJn7tlGpJ0ae5D8Mo9deXg6Ylyrwl+TGkgIvLrEbBCmq2s+q8KXTUbanKMhQQGLz0B9XzSxoaTqmD3+1bvpOCkZzhVVrFGMcAYr5RBCmGXPNdNf0Kk64vgy0UUzxpNbVO0QeWmvoX0usDk6UAQFAAA==)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/032669bd463c-828.avif 828w, /shigyo-app/slides/032669bd463c-1440.avif 1440w, /shigyo-app/slides/032669bd463c-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/032669bd463c.webp" alt="nausと作るメリット：1つの業務から安く始められる。まず1つ作る 30万円から、続けて育てる 月15万円から（税抜）" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAACwBACdASogABIAPu1ipk4ppaMiMBgMATAdiWcAzjgRSRNY2d+eQuUUno0bTJOgAP7rGv8Gs0T9LgiKLW0XT75YBB3loiDMXnuu/n4ldfbk3gI9yhoeb3eq3yi8llgAVQRYAIVTEKH4YJEc8+wOAoTTllxhXX9KBf4AAA==)" loading="lazy"></picture></div>
+    <div class="slide"><picture><source type="image/avif" srcset="/shigyo-app/slides/0d688f30728f-828.avif 828w, /shigyo-app/slides/0d688f30728f-1440.avif 1440w, /shigyo-app/slides/0d688f30728f-1920.avif 1920w" sizes="(max-width:640px) calc(100vw - 20px), (max-width:1100px) calc(100vw - 32px), 1068px"><img src="/shigyo-app/slides/0d688f30728f.webp" alt="無料相談 1時間・オンライン：いまの業務を伺い、画面をお見せし、進め方をご提案します" width="1920" height="1080" style="background-image:url(data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABQBACdASogABIAPu1gq1AppSOisBgIATAdiUAYObGT60ZfYur7tDPNxL5gAP7uVy1KxmqPYrMT/kwNGnit3k/rN6xSLQRog/l61fGe2WvoVEKUbT5iIBjUeVJcVeTdBmcUnPDTYr/Z+KBTkkPenxHte/jDnvtMw3SEWV4ltL8IYFR1ntFrqI0u2jhIwYNxlAvxNXxMrn7GHxRQHs91S9X5Q5t+1/6nh0afy50wAAA=)" loading="lazy"></picture><a class="spot" href="#booking" aria-label="無料相談を予約する" style="left:50.5%;top:27.9%;width:42.8%;height:45.5%"></a></div>
   </section>
   <section class="bottom">
     <h1>無料相談（1時間・オンライン）</h1>
     <a class="cta" href="#booking">日時を選んで予約する</a>
-    <a class="pdf" href="/shigyo-app/files/naus-tax.pdf" download="株式会社naus_税理士事務所専用アプリのご案内.pdf">資料をPDFで保存する</a>
+    <a class="pdf" href="#pdf-form" onclick="document.getElementById('pdf-download').click();return false">資料をダウンロードする</a>
     <noscript><p>予約画面を表示できませんでした。メール（info@naus.co.jp）でご希望の日時をお知らせください。</p></noscript>
   </section>
 </main>
 <footer><div class="wrap">株式会社naus ｜ お問い合わせ：info@naus.co.jp ｜ <a href="https://www.naus.co.jp/2" target="_blank" rel="noopener">プライバシーポリシー</a></div></footer>
+<script>
+// 1枚目が出たら、残りの資料も先に読んでおく（下へ動かしたときに待たせない）
+(function(){var i=document.querySelectorAll('[data-slides] img'),f=i[0];function go(){for(var n=1;n<i.length;n++)i[n].loading='eager';}
+if(f.complete)go();else{f.addEventListener('load',go);f.addEventListener('error',go);}})();
+</script>
 <script src="/shigyo-app/keisoku.js"></script>
 <script src="/assets/source-fields/source-fields.js" defer></script>
 <script src="/assets/booking/booking.js" defer></script>
+<!-- 「資料ダウンロード」を押したときの入力画面（事務所名・お名前・メールアドレス） -->
+<script src="/assets/pdf-form/pdf-form.js" defer></script>
 </body>
 </html>

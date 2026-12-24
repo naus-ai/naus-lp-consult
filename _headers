@@ -20,6 +20,10 @@
 /shigyo-app/files/*
   Content-Disposition: attachment
 
+# 資料の画像は、中身が変わると名前も変わるので、一度読んだものを使い回してよい
+/shigyo-app/slides/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /crm/assets/zerokara-ai-academy-crm.pdf
   Content-Disposition: attachment
 
