@@ -9,7 +9,7 @@ import { validateBooking } from '../booking/common.mjs';
 import { bookingConfig } from '../booking/config.mjs';
 import { readEnv } from '../booking/google.mjs';
 import { computeSlots, toIso } from '../booking/slots.mjs';
-import { buildBookingMessage } from './new-lead-message.mjs';
+import { buildBookingMessage, buildNewLeadMessage } from './new-lead-message.mjs';
 
 const SITE = 'https://ai.naus.co.jp';
 const CFG = bookingConfig('shigyo_app');
@@ -168,4 +168,21 @@ test('画面：ページごとの予約の種類・符号・流入元の保存�
   assert.equal(open('/shigyo/material/'), 'shigyo   naus_source_shigyo');
   assert.equal(open('/meeting/'), 'meeting ?kind=meeting  naus_source_meeting');
   assert.equal(open('/'), 'consult   naus_source_consult');
+});
+
+// ---- 「資料ダウンロード」（shigyo-app-pdf。協業の資料と同じ流れ） ----
+test('資料ダウンロード：ページに入力画面の印と隠しフォームがあり、入力なしの保存リンクが無い', () => {
+  const html = readFileSync(new URL('../../shigyo-app/sr01/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<a [^>]*id="pdf-download"[^>]*data-pdf-form="shigyo"[^>]*href="\/shigyo-app\/files\/naus-sr\.pdf"/);
+  assert.equal(html.match(/href="[^"]*\.pdf"/g).length, 1);
+  const form = /<form name="shigyo-app-pdf"[^>]*>([\s\S]*?)<\/form>/.exec(html);
+  assert.match(form[0], /data-netlify="true"[^>]*netlify-honeypot="bot-field"[^>]*hidden>/);
+  assert.deepEqual([...form[1].matchAll(/name="([^"]+)"/g)].map((x) => x[1]), ['form-name', 'company', 'name', 'email', 'deck_code', 'utm_campaign', 'via', 'bot-field']);
+});
+
+test('資料ダウンロード：予備の Slack の知らせに、事務所名と符号が載る', () => {
+  const { text } = buildNewLeadMessage({ form_name: 'shigyo-app-pdf', data: { company: '架空社労士事務所', name: '架空 花子', email: 'hanako@example.test', deck_code: 'k7mq' } }, { fallback: true });
+  assert.match(text, /\*新しい資料請求（士業向けの営業の資料ページ）\*/);
+  assert.match(text, /取引先：架空社労士事務所/);
+  assert.match(text, /k7mq/);
 });

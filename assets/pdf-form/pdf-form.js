@@ -24,8 +24,8 @@
     crm:{companyLabel:'会社名',nameLabel:'氏名',formName:'crm-doc-pdf',sourceFields:true,sendCode:true,pageType:'crm_doc'},
     partner:{companyLabel:'組織名',nameLabel:'お名前',formName:'partner-doc-pdf',sourceFields:false,sendCode:false,pageType:'partner_doc',
       meeting:{href:'/meeting/',label:'打ち合わせを予約する（45分・オンライン）'}},
-    // 士業の事務所への営業の資料(/shigyo-app/符号/)。自動メールは送らない(noMail)。どの資料からかは、URLの4文字(deck_code)で送る
-    shigyo:{companyLabel:'事務所名',nameLabel:'お名前',formName:'shigyo-app-pdf',sourceFields:false,sendCode:false,noMail:true,deckCode:true,pageType:'shigyo_app',lpType:'shigyo',
+    // 士業の事務所への営業の資料(/shigyo-app/符号/)。どの事務所のリンクかは、URLの4文字(deck_code)で送る
+    shigyo:{companyLabel:'事務所名',nameLabel:'お名前',formName:'shigyo-app-pdf',sourceFields:false,sendCode:false,deckCode:true,pageType:'shigyo_app',lpType:'shigyo',
       title:'資料をダウンロードする',submitLabel:'送信してダウンロードする',bookingLabel:'無料相談を予約する（1時間・オンライン）'}
   };
   var ERR={required:'入力してください',invalid_email:'メールアドレスの形式をご確認ください'};
@@ -144,7 +144,7 @@
   // ---- 入力画面 ----
   function renderForm(){
     clear(body);
-    body.appendChild(el('p','bk-text',P.companyLabel+'・'+P.nameLabel+'・メールアドレスをご入力ください。送信するとPDFの保存が始まり'+(P.noMail?'ます。':'、ご入力のメールアドレスにもPDFのリンクをお送りします。')));
+    body.appendChild(el('p','bk-text',P.companyLabel+'・'+P.nameLabel+'・メールアドレスをご入力ください。送信するとPDFの保存が始まり、ご入力のメールアドレスにもPDFのリンクをお送りします。'));
     var form=el('form');
     form.noValidate=true;
     var lead=readLead();
@@ -226,7 +226,7 @@
 
   // Apps Script に送る。返事は読まない(別のドメインなので読めない)。届かなくてもPDFは保存できる
   function send(payload){
-    if(P.noMail)return;
+    if(P.deckCode){payload.doc='shigyo_app';payload.kind=(pdfHref.match(/naus-(tax|sr|gy)\.pdf/)||['',''])[1];payload.deck_code=deckCode();}
     try{
       fetch(ENDPOINT,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).catch(function(){});
     }catch(e){}
@@ -244,7 +244,8 @@
     p.set('company',data.company);
     p.set('name',data.name);
     p.set('email',data.email);
-    if(P.deckCode)p.set('deck_code',(location.pathname.match(/^\/shigyo-app\/([a-z0-9]{4})(?:\/|$)/)||['',''])[1]);
+    // 士業の資料は、符号と、CRM のキャンペーン「士業向けの営業」の目印も送る(予約と同じ)
+    if(P.deckCode){p.set('deck_code',deckCode());p.set('utm_campaign','shigyo_eigyo');}
     if(!P.sourceFields)return p;
     NF_SOURCE.forEach(function(k){
       var el=formEl&&formEl.elements?formEl.elements.namedItem(k):null;
@@ -254,6 +255,7 @@
     if(!p.get('doc_code'))p.set('doc_code',companyCode().slice(0,50));
     return p;
   }
+  function deckCode(){return (location.pathname.match(/^\/shigyo-app\/([a-z0-9]{4})(?:\/|$)/)||['',''])[1];}
   function sendForm(data,hp){
     try{
       fetch('/api/form',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formParams(data,hp,document.querySelector('form[name="'+P.formName+'"]')),keepalive:true}).catch(function(){});
@@ -277,7 +279,7 @@
     var box=el('div','bk-done');
     box.appendChild(el('span','bk-check','✓'));
     box.appendChild(el('h3','bk-done-title','PDFの保存を始めました'));
-    if(!P.noMail)box.appendChild(el('p','bk-text','ご入力いただいたメールアドレスにも、PDFと資料ページのリンクをお送りします。'));
+    box.appendChild(el('p','bk-text','ご入力いただいたメールアドレスにも、'+(P.deckCode?'PDF':'PDFと資料ページ')+'のリンクをお送りします。'));
     var again=el('a','pf-again','保存が始まらないときは、こちらから保存してください');
     again.href=pdfHref;
     again.setAttribute('download',pdfName);

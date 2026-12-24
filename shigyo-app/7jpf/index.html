@@ -79,6 +79,8 @@ if(f.complete)go();else{f.addEventListener('load',go);f.addEventListener('error'
 <script src="/shigyo-app/keisoku.js"></script>
 <script src="/assets/source-fields/source-fields.js" defer></script>
 <script src="/assets/booking/booking.js" defer></script>
+<!-- 入力を Netlify のフォームにも残すための定義（画面には出さない。送るのは pdf-form.js） -->
+<form name="shigyo-app-pdf" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="form-name" value="shigyo-app-pdf"><input type="hidden" name="company" value=""><input type="hidden" name="name" value=""><input type="hidden" name="email" value=""><input type="hidden" name="deck_code" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="via" value=""><input name="bot-field"></form>
 <!-- 「資料ダウンロード」を押したときの入力画面（事務所名・お名前・メールアドレス） -->
 <script src="/assets/pdf-form/pdf-form.js" defer></script>
 </body>
