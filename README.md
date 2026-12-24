@@ -21,6 +21,14 @@
 - 予定の題は「【naus】お打ち合わせ {組織名} {氏名}様」。CRM の受付窓口へは、無料相談の予約と同じ形（kind: booking）で、source を meeting にして送る。届かなかったときの Slack の見出しは「新しいお打ち合わせの予約」
 - 予約画面が使えないときは、メール（info@naus.co.jp）を案内する（Google の予約ページには案内しない）
 
+## 士業の事務所への営業の予約（/shigyo-yoyaku/ と /shigyo-app/ 以下）
+- `shigyo-yoyaku/index.html`：メールに貼る予約ページ（1時間・オンライン。noindex）。`?d=k7mq` で、どの資料リンクの相手かを残す。資料ページ（`/shigyo-app/k7mq/`）に埋め込んだときは、パスの4文字を使う
+- 種類（source・kind）は `shigyo_app`。枠：1時間・始まりは30分ごと・平日 10:00〜18:00・12/29〜1/3 は休み・24時間前で締め切り・60日先まで（`netlify/booking/config.mjs`）
+- Netlify の環境変数（「Production」と「Deploy Previews」に入れる。値はコードに置かない）
+  - `SHIGYO_APP_CALENDAR_ID`・`SHIGYO_APP_GUEST_EMAILS`：決まりは上の `MEETING_...` と同じ
+  - `SHIGYO_APP_SLACK_MENTIONS`：CRM に届かなかったときの予備の知らせでメンションする人（Slack のメンバーIDのカンマ区切り）。ふだんの知らせのメンションは CRM の取り込み係が付ける
+- `utm_campaign` は、いつも `shigyo_eigyo`（CRM のキャンペーン「士業向けの営業」と同じ値）で送る
+
 ## フォームの送信を Slack に知らせる
 - `netlify/functions/submission-created.mjs`：資料請求・問い合わせのフォーム（通常 LP・士業 LP）が送信されたら、Slack の `#new-leads` に、フォームの項目すべて（取引先・取引先責任者・メール・電話・内容と、そのほかの項目）・受け付けた日時・送信したページを知らせる。IP アドレスとブラウザの種類は載せない
 - Netlify が送信を確かめたあと、Netlify 自身の署名付きの合図でだけ動く（外からは呼べない）。Slack に送れなくても、フォームの送信は受け付け済み

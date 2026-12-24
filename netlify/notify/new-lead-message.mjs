@@ -202,7 +202,7 @@ function isCrmPage(referrer) {
 
 // 予約の「そのほかの項目」に出さないもの（決まった行に出す項目と、迷惑対策の隠し欄、IP とブラウザの種類）
 const BOOKING_KNOWN = new Set([
-  'source', 'start', 'end', 'name', 'company', 'email', 'phone', 'message', 'referrer', 'website', 'ip', 'user_agent',
+  'source', 'start', 'end', 'name', 'company', 'email', 'phone', 'message', 'referrer', 'website', 'ip', 'user_agent', 'deck_code',
 ]);
 
 // 日時（ミリ秒か ISO の文字列）を、日本時間の「2026/10/25 21:30」にする（それ以外や、読めないときは null）
@@ -236,23 +236,30 @@ function route(booking, lp) {
   }
   if (lp) return lp;
   if (booking.source === 'meeting') return 'お打ち合わせの予約ページ';
+  if (booking.source === 'shigyo_app') return '士業向けの営業';
   const raw = line(booking, 'source');
   return raw === EMPTY ? UNKNOWN : raw;
 }
 
 // 予約の種類（source）ごとの見出し。ここに無い種類は無料相談
-const BOOKING_TITLES = { meeting: '新しいお打ち合わせの予約' };
+const BOOKING_TITLES = { meeting: '新しいお打ち合わせの予約', shigyo_app: '新しい無料相談の予約（士業向けの営業）' };
+
+// メンションする人（Slack のメンバーIDのカンマ区切り）を、文の先頭に付ける形にする。形が違うものは付けない。多くても10人
+function mentionPrefix(value) {
+  const ids = String(value || '').split(',').map((s) => s.trim()).filter((s) => /^[UW][A-Z0-9]{2,20}$/.test(s));
+  return [...new Set(ids)].slice(0, 10).map((id) => `<@${id}> `).join('');
+}
 
 // 無料相談・お打ち合わせの予約から、Slack に送る文を作る。
 // booking：予約の API で確かめた値（source・name・company・email・phone・message と、流入元の7項目）と、予約の枠の始まりと終わり
 //   （start・end。ミリ秒か ISO の文字列）、予約したページ（referrer。要求の Referer）
-// receivedAt：受け付けた日時（ミリ秒か ISO の文字列）
-export function buildBookingMessage(booking, receivedAt, { fallback = false } = {}) {
+// receivedAt：受け付けた日時（ミリ秒か ISO の文字列）。mentions：メンションする人（士業向けの営業の予約だけ）
+export function buildBookingMessage(booking, receivedAt, { fallback = false, mentions = '' } = {}) {
   const data = booking && typeof booking === 'object' ? booking : {};
   const lp = isCrmPage(data.referrer) ? CRM_LP : Object.hasOwn(LPS, data.source) ? LPS[data.source] : '';
   const name = line(data, 'name');
   const lines = [
-    ...(fallback ? [FALLBACK_NOTE] : []),
+    ...(fallback ? [`${mentionPrefix(mentions)}${FALLBACK_NOTE}`] : []),
     Object.hasOwn(BOOKING_TITLES, data.source) ? `*${BOOKING_TITLES[data.source]}*` : `*新しい無料相談の予約${lp ? `（${lp}）` : ''}*`,
     `経由：${route(data, lp)}`,
     `取引先：${line(data, 'company')}`,
@@ -264,6 +271,7 @@ export function buildBookingMessage(booking, receivedAt, { fallback = false } = 
   const at = jst(receivedAt);
   if (at) lines.push(`受付：${at}`);
   lines.push(`内容：${body(data)}`);
+  if (typeof data.deck_code === 'string') lines.push(`資料リンクの符号：${line(data, 'deck_code')}`);
   lines.push(...otherLines(data, BOOKING_KNOWN));
   lines.push(...pageLines(data.referrer));
   // リンクの下見（プレビュー）は出さない

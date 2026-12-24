@@ -2,7 +2,8 @@
  * フォームの流入元(隠し項目)
  * - 保存先はこのブラウザの localStorage。商品(ページのまとまり)ごとに分けて持つ:
  *     /shigyo/ 以下 = naus_source_shigyo / /crm/ 以下と /crm-doc/ = naus_source_crm /
- *     /meeting/（お打ち合わせの予約ページ）= naus_source_meeting / それ以外 = naus_source_consult
+ *     /meeting/（お打ち合わせの予約ページ）= naus_source_meeting /
+ *     /shigyo-app/ と /shigyo-yoyaku/（士業の事務所への営業）= naus_source_shigyo_app / それ以外 = naus_source_consult
  *   (予約画面 assets/booking/booking.js も同じ決まりで読む。読み込みの順が決まらないため、関数は共有せず両方に書いてある)
  *   以前の naus_source は読まない。保存時刻も一緒に持ち、保存から30日を過ぎたものは無いものとして破棄する
  * - ページを開いたときの判定:
@@ -26,6 +27,7 @@
     if (/^\/shigyo(\/|$)/.test(path)) return 'naus_source_shigyo';
     if (/^\/(crm|crm-doc)(\/|$)/.test(path)) return 'naus_source_crm';
     if (/^\/meeting(\/|$)/.test(path)) return 'naus_source_meeting';
+    if (/^\/shigyo-(app|yoyaku)(\/|$)/.test(path)) return 'naus_source_shigyo_app';
     return 'naus_source_consult';
   }
   window.nausSourceKey = sourceKey;

@@ -1,5 +1,5 @@
 // 予約APIの共通部品(動作モードの判定・入力チェック・連続送信の制限・仮データ)
-import { BOOKING } from './config.mjs';
+import { BOOKING, SHIGYO_APP_CAMPAIGN } from './config.mjs';
 import { readEnv, hasCredentials } from './google.mjs';
 import { jstDate, queryRange } from './slots.mjs';
 
@@ -72,7 +72,7 @@ export function validateBooking(body) {
   const b = body && typeof body === 'object' ? body : {};
 
   // 予約の種類（どのページの予約か）。決まった値だけを受け付け、それ以外は無料相談（通常 LP）にする
-  out.source = b.source === 'shigyo' || b.source === 'meeting' ? b.source : 'consult';
+  out.source = ['shigyo', 'meeting', 'shigyo_app'].includes(b.source) ? b.source : 'consult';
 
   const fields = [
     ['name', 50],
@@ -101,6 +101,13 @@ export function validateBooking(body) {
   for (const key of SOURCE_FIELDS) {
     const v = text(b[key], 200);
     out[key] = v || '';
+  }
+  // 士業の事務所への営業の予約だけ：キャンペーンの目印を決まった値にし、どの資料リンクから来たか（4文字の符号）を残す。
+  // 形が違う符号は捨てる（予約は止めない）
+  if (out.source === 'shigyo_app') {
+    out.utm_campaign = SHIGYO_APP_CAMPAIGN;
+    const deck = typeof b.deck_code === 'string' ? b.deck_code.trim().toLowerCase() : '';
+    if (/^[a-z0-9]{4}$/.test(deck)) out.deck_code = deck;
   }
 
   const start = typeof b.start === 'string' ? Date.parse(b.start) : NaN;
