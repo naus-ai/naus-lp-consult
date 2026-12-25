@@ -69,7 +69,8 @@
     tipTimer = setTimeout(hideTip, 8000);
   }
 
-  // 開いた直後だけ、ページを薄暗くして「構築体験」の項目を浮かび上がらせる
+  // 開いて10秒後に一度だけ、ページを薄暗くして「構築体験」の項目を浮かび上がらせる
+  var INTRO_DELAY = 10000;
   var openedWithHash = !!window.location.hash;
   var dim = null, dimTimers = [];
   var DIM_EVENTS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
@@ -139,7 +140,11 @@
     window.addEventListener('scroll', function () { if (tipOpen && mockReached()) hideTip(); }, { passive: true });
     window.addEventListener('resize', function () { if (tipOpen) placeTip(); });
     window.addEventListener('resize', function () { hideDim(true); });
-    if (!tipDone()) setTimeout(showIntro, 1000);
+    if (!tipDone()) {
+      setTimeout(showIntro, INTRO_DELAY);
+      // 始まる前に画面例を操作した人には出さない
+      if (mockSec) mockSec.addEventListener('click', function () { if (!tipOpen) tipSave(); }, { once: true });
+    }
   }
   var urlEl = root.querySelector('.mk-url-t');
   var URLS = { list: 'list', weekly: 'deadlines', follow: 'mail', rep: 'members', notice: 'notices' };

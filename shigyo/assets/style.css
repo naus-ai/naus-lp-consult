@@ -351,7 +351,7 @@ p, h1, h2, h3 { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .try-tip { transform: none; transition: opacity .2s linear; }
 }
-/* 開いた直後の暗転: 項目の位置に合わせた枠の外側を影で暗くする(項目だけ明るく見える) */
+/* 開いて10秒後の暗転: 項目の位置に合わせた枠の外側を影で暗くする(項目だけ明るく見える) */
 .try-dim { position: absolute; z-index: 100; border-radius: 12px; box-shadow: 0 0 0 3px #fff, 0 0 0 200vmax rgba(13,27,51,0.5); pointer-events: none; opacity: 0; transition: opacity .4s ease; }
 .try-dim.is-show { opacity: 1; }
 .try-dim.is-quick { transition: opacity .15s linear; }
